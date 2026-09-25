@@ -6,3 +6,4 @@
 - [Authentication](Authentication)
 - [Configuration](Configuration)
 - [Services](Services)
+- [Billing and Pricing](Billing-and-Pricing)
