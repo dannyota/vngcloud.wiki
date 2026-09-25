@@ -18,6 +18,7 @@ import (
 	"log"
 
 	"danny.vn/vngcloud"
+	"danny.vn/vngcloud/compute"
 )
 
 func main() {
@@ -35,12 +36,14 @@ func main() {
 		log.Fatal(err)
 	}
 
-	client, err := vngcloud.NewClient(ctx, cfg)
-	if err != nil {
+	// Authenticate logs in now, so bad credentials fail here instead of on
+	// the first service call. It is optional: a call below would log in
+	// lazily on its own if this were skipped.
+	if err := cfg.Authenticate(ctx); err != nil {
 		log.Fatal(err)
 	}
 
-	servers, err := client.Compute.ListServers(ctx, &vngcloud.ListServersOptions{
+	servers, err := compute.New(cfg).ListServers(ctx, &compute.ListServersInput{
 		Page: 1,
 		Size: vngcloud.DefaultPageSize,
 	})
@@ -52,16 +55,18 @@ func main() {
 }
 ```
 
-`NewConfig` logs the IAM User in right away, so bad credentials fail before
-`NewClient` runs. Each Config targets one region. Build one Config per region
-you need, and pass it to `NewClient` or to a service package's `New`.
+`NewConfig` does not log in. Call `cfg.Authenticate(ctx)` to log in now, so
+bad credentials fail before the first service call runs; skip it and the SDK
+logs in lazily on that first call instead. Each Config targets one region.
+Build one Config per region you need, and pass it to a service package's
+`New`. Every service client built from the same Config shares one login and
+one project lookup.
 
 ## Billing example
 
-`billing` and `pricing` are separate packages built from the same Config;
-they do not hang off the client `NewClient` returns. See
-[Billing and Pricing](Billing-and-Pricing) for their full surface. A
-minimal read:
+`billing` and `pricing` are separate packages built from the same Config,
+exactly like `compute`. See [Billing and Pricing](Billing-and-Pricing) for
+their full surface. A minimal read:
 
 ```go
 import "danny.vn/vngcloud/billing"
