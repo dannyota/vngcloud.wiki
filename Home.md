@@ -16,6 +16,7 @@ rename; the module keeps the `vngcloud` name.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
 - [CDN](CDN): the published GreenNode CDN IP ranges.
+- [Security](Security): what is safe by default, and cannot be turned off.
 
 ## CLI
 
