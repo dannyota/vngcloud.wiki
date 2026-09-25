@@ -11,13 +11,18 @@ rename; the module keeps the `vngcloud` name.
   resources.
 - [Authentication](Authentication): IAM User login, TOTP, and static tokens.
 - [Configuration](Configuration): regions, projects, and endpoints.
+- [Errors](Errors): `APIError`, `LoginError`, and debug logging.
 - [Services](Services): every service client and its methods.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
 
 ## CLI
 
-The `vngcloud` command is planned. Its pages will appear here when it ships.
+- [CLI](CLI): commands, global flags, output, exit codes, and error
+  classes.
+- [CLI: Billing](CLI-Billing), [CLI: Pricing](CLI-Pricing),
+  [CLI: Compute](CLI-Compute), [CLI: Network](CLI-Network), and
+  [CLI: DNS](CLI-DNS): every operation, its flags, and an example.
 
 ## Source
 
