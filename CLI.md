@@ -7,6 +7,7 @@
 ## Services
 
 - [Billing](CLI-Billing)
+- [CDN](CLI-CDN)
 - [Compute](CLI-Compute)
 - [DNS](CLI-DNS)
 - [Network](CLI-Network)
@@ -47,7 +48,7 @@ A failed command prints one JSON line to stderr:
 {"error":{"code":"NotFound","message":"server not found","status":404,"operation":"compute.GetServer"}}
 ```
 
-`status` and `operation` appear only for an API error, whose `code` is the API's own code, or a status-derived fallback code when the API gives none. Every other error names one class: `InvalidUsage`, `ReadOnly`, `InvalidConfig`, `NoCredentials`, `LoginFailed`, `RequestFailed`, or `QueryFailed`.
+`status` and `operation` appear only for an API error, whose `code` is the API's own code, or a status-derived fallback code when the API gives none. Every other error names one class: `InvalidUsage`, `ReadOnly`, `InvalidConfig`, `NoCredentials`, `LoginFailed`, `RequestFailed`, `QueryFailed`, or `PageFormat` (a public page, such as the CDN IP range FAQ, no longer matches the shape its parser expects; see [CDN](CDN)).
 
 ## Read-only
 

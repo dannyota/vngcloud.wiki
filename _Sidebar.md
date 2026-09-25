@@ -8,6 +8,7 @@
 - [Errors](Errors)
 - [Services](Services)
 - [Billing and Pricing](Billing-and-Pricing)
+- [CDN](CDN)
 
 **CLI**
 
@@ -17,3 +18,4 @@
 - [CLI: Compute](CLI-Compute)
 - [CLI: Network](CLI-Network)
 - [CLI: DNS](CLI-DNS)
+- [CLI: CDN](CLI-CDN)

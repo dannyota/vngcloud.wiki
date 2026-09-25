@@ -15,14 +15,16 @@ rename; the module keeps the `vngcloud` name.
 - [Services](Services): every service client and its methods.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
+- [CDN](CDN): the published GreenNode CDN IP ranges.
 
 ## CLI
 
 - [CLI](CLI): commands, global flags, output, exit codes, and error
   classes.
 - [CLI: Billing](CLI-Billing), [CLI: Pricing](CLI-Pricing),
-  [CLI: Compute](CLI-Compute), [CLI: Network](CLI-Network), and
-  [CLI: DNS](CLI-DNS): every operation, its flags, and an example.
+  [CLI: Compute](CLI-Compute), [CLI: Network](CLI-Network),
+  [CLI: DNS](CLI-DNS), and [CLI: CDN](CLI-CDN): every operation, its
+  flags, and an example.
 
 ## Source
 
