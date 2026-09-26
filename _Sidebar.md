@@ -23,3 +23,5 @@
 - [CLI: DNS](CLI-DNS)
 - [CLI: CDN](CLI-CDN)
 - [CLI: Monitor](CLI-Monitor)
+- [CLI: Project](CLI-Project)
+- [CLI: Portal](CLI-Portal)

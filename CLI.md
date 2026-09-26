@@ -12,7 +12,9 @@
 - [DNS](CLI-DNS)
 - [Monitor](CLI-Monitor)
 - [Network](CLI-Network)
+- [Portal](CLI-Portal)
 - [Pricing](CLI-Pricing)
+- [Project](CLI-Project)
 
 ## Global flags
 
