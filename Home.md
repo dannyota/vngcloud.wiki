@@ -16,6 +16,8 @@ rename; the module keeps the `vngcloud` name.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
 - [CDN](CDN): the published GreenNode CDN IP ranges.
+- [Monitor](Monitor): vMonitor synthetic checks, and pausing and resuming
+  them.
 - [Security](Security): what is safe by default, and cannot be turned off.
 
 ## CLI
@@ -24,8 +26,8 @@ rename; the module keeps the `vngcloud` name.
   classes.
 - [CLI: Billing](CLI-Billing), [CLI: Pricing](CLI-Pricing),
   [CLI: Compute](CLI-Compute), [CLI: Network](CLI-Network),
-  [CLI: DNS](CLI-DNS), and [CLI: CDN](CLI-CDN): every operation, its
-  flags, and an example.
+  [CLI: DNS](CLI-DNS), [CLI: CDN](CLI-CDN), and
+  [CLI: Monitor](CLI-Monitor): every operation, its flags, and an example.
 
 ## Source
 

@@ -9,6 +9,7 @@
 - [Services](Services)
 - [Billing and Pricing](Billing-and-Pricing)
 - [CDN](CDN)
+- [Monitor](Monitor)
 - [Security](Security)
 
 **CLI**
@@ -20,3 +21,4 @@
 - [CLI: Network](CLI-Network)
 - [CLI: DNS](CLI-DNS)
 - [CLI: CDN](CLI-CDN)
+- [CLI: Monitor](CLI-Monitor)
