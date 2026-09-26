@@ -25,3 +25,4 @@
 - [CLI: Monitor](CLI-Monitor)
 - [CLI: Project](CLI-Project)
 - [CLI: Portal](CLI-Portal)
+- [CLI: Volume](CLI-Volume)

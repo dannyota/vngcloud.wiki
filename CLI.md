@@ -15,6 +15,7 @@
 - [Portal](CLI-Portal)
 - [Pricing](CLI-Pricing)
 - [Project](CLI-Project)
+- [Volume](CLI-Volume)
 
 ## Global flags
 
