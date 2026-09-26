@@ -10,6 +10,7 @@
 - [CDN](CLI-CDN)
 - [Compute](CLI-Compute)
 - [DNS](CLI-DNS)
+- [GlobalLoadBalancer](CLI-GlobalLoadBalancer)
 - [LoadBalancer](CLI-LoadBalancer)
 - [Monitor](CLI-Monitor)
 - [Network](CLI-Network)

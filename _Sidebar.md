@@ -27,3 +27,4 @@
 - [CLI: Portal](CLI-Portal)
 - [CLI: LoadBalancer](CLI-LoadBalancer)
 - [CLI: Volume](CLI-Volume)
+- [CLI: GlobalLoadBalancer](CLI-GlobalLoadBalancer)
