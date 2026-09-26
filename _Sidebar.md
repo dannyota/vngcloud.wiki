@@ -25,4 +25,5 @@
 - [CLI: Monitor](CLI-Monitor)
 - [CLI: Project](CLI-Project)
 - [CLI: Portal](CLI-Portal)
+- [CLI: LoadBalancer](CLI-LoadBalancer)
 - [CLI: Volume](CLI-Volume)
