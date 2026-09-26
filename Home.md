@@ -18,6 +18,8 @@ rename; the module keeps the `vngcloud` name.
 - [CDN](CDN): the published GreenNode CDN IP ranges.
 - [Monitor](Monitor): vMonitor synthetic checks, and pausing and resuming
   them.
+- [Monitor Alerts](Monitor-Alerts): notification channels, log projects,
+  and alarms.
 - [Security](Security): what is safe by default, and cannot be turned off.
 
 ## CLI

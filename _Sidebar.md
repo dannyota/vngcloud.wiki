@@ -11,6 +11,7 @@
 - [CDN](CDN)
 - [DNS](DNS)
 - [Monitor](Monitor)
+- [Monitor Alerts](Monitor-Alerts)
 - [Security](Security)
 
 **CLI**
