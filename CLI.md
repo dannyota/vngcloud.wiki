@@ -9,6 +9,7 @@
 - [Billing](CLI-Billing)
 - [CDN](CLI-CDN)
 - [Compute](CLI-Compute)
+- [ContainerRegistry](CLI-ContainerRegistry)
 - [DNS](CLI-DNS)
 - [GlobalLoadBalancer](CLI-GlobalLoadBalancer)
 - [LoadBalancer](CLI-LoadBalancer)
