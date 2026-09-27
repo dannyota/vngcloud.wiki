@@ -14,6 +14,7 @@
 - [Monitor](Monitor)
 - [Monitor Alerts](Monitor-Alerts)
 - [Network](Network)
+- [Network Route Tables](Network-RouteTables)
 - [Security](Security)
 
 **CLI**

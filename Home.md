@@ -22,8 +22,9 @@ rename; the module keeps the `vngcloud` name.
   them.
 - [Monitor Alerts](Monitor-Alerts): notification channels, log projects,
   and alarms.
-- [Network](Network): security groups and their rules, including
-  writes and waits.
+- [Network](Network): security groups and their rules, VPCs, subnets,
+  and Private DNS, including writes and waits.
+- [Network Route Tables](Network-RouteTables): route tables and routes.
 - [Security](Security): what is safe by default, and cannot be turned off.
 
 ## CLI
