@@ -2,17 +2,61 @@
 
 # CLI: ContainerRegistry
 
+## create-repository
+
+Kind: Write.
+
+Always creates a private repository; there is no --public flag. The server applies no account prefix, so the output's Name matches --name exactly. Never retried after a failure that may have already reached the server: run list-repositories --name <name> and match the exact name before creating again, rather than repeating this command blindly. The create response carries no status to wait on; without --no-wait, this command confirms the new repository with a read, polling for up to 60 seconds. A timeout, or any other failure during that confirm, is NotSettled, and the repository exists, so the create must not be sent again. The server requires --name to be 6 to 20 characters of lowercase letters, digits, '_' or '-', starting with a letter or digit, and refuses any other name with 400.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--name` | `string` | yes |
+| `--quota-limit-gb` | `int` | yes |
+| `--no-wait` | `bool` |  |
+
+```sh
+vngcloud containerregistry create-repository --name <name> --quota-limit-gb <quota-limit-gb>
+```
+
+## delete-repository
+
+Kind: Write, destructive.
+
+Refuses, before any request, a repository that still holds images (error code RepositoryNotEmpty); delete the images with docker or the console first. Attached users are not a guard: they keep existing and lose access to the deleted repository. Without --no-wait, waits up to 60 seconds for a read of the repository to report it gone; a timeout, or any other failure during that wait, is NotSettled, but this command always reads first, so a rerun is safe either way.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--repository-id` | `string` | yes |
+| `--no-wait` | `bool` |  |
+
+```sh
+vngcloud containerregistry delete-repository --repository-id <repository-id> --yes
+```
+
+## get-repository
+
+Kind: Read.
+
+How a missing repository reads is unconfirmed: the API reference documents only a 500 status for this call besides 401, never 404. After any other 5xx, this command lists repositories once to check whether the id is still there before deciding NotFound.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--repository-id` | `string` | yes |
+
+```sh
+vngcloud containerregistry get-repository --repository-id <repository-id> --query Repository
+```
+
 ## list-repositories
 
 Kind: Read.
 
-Unverified live: the test account has no repository, so the live call returns an empty list. Each row prints the API's own keys unchanged, and those keys have not been seen.
-
-Values under a key that looks like a secret (password, token, credential, and similar, matched after lower-casing and stripping punctuation) print as `<redacted>`, at any depth.
+The server applies no account prefix: a row's Name is exactly the value given to create-repository's own --name.
 
 | Flag | Type | Required |
 |-|-|-|
 | `--access-level` | `string` |  |
+| `--name` | `string` |  |
 
 ```sh
 vngcloud containerregistry list-repositories
