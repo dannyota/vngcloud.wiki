@@ -16,6 +16,8 @@ rename; the module keeps the `vngcloud` name.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
 - [CDN](CDN): the published GreenNode CDN IP ranges.
+- [Compute](Compute): vServer instances, images, and SSH keys, including
+  importing and creating them.
 - [Monitor](Monitor): vMonitor synthetic checks, and pausing and resuming
   them.
 - [Monitor Alerts](Monitor-Alerts): notification channels, log projects,

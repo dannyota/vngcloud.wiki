@@ -9,6 +9,7 @@
 - [Services](Services)
 - [Billing and Pricing](Billing-and-Pricing)
 - [CDN](CDN)
+- [Compute](Compute)
 - [DNS](DNS)
 - [Monitor](Monitor)
 - [Monitor Alerts](Monitor-Alerts)
