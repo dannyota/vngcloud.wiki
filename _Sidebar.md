@@ -12,6 +12,7 @@
 - [DNS](DNS)
 - [Monitor](Monitor)
 - [Monitor Alerts](Monitor-Alerts)
+- [Network](Network)
 - [Security](Security)
 
 **CLI**

@@ -20,6 +20,8 @@ rename; the module keeps the `vngcloud` name.
   them.
 - [Monitor Alerts](Monitor-Alerts): notification channels, log projects,
   and alarms.
+- [Network](Network): security groups and their rules, including
+  writes and waits.
 - [Security](Security): what is safe by default, and cannot be turned off.
 
 ## CLI
