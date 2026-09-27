@@ -23,6 +23,7 @@
 - [CLI: Billing](CLI-Billing)
 - [CLI: Pricing](CLI-Pricing)
 - [CLI: Compute](CLI-Compute)
+- [CLI: IAM](CLI-IAM)
 - [CLI: Network](CLI-Network)
 - [CLI: DNS](CLI-DNS)
 - [CLI: CDN](CLI-CDN)

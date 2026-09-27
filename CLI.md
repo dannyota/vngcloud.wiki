@@ -12,6 +12,7 @@
 - [ContainerRegistry](CLI-ContainerRegistry)
 - [DNS](CLI-DNS)
 - [GlobalLoadBalancer](CLI-GlobalLoadBalancer)
+- [IAM](CLI-IAM)
 - [LoadBalancer](CLI-LoadBalancer)
 - [Monitor](CLI-Monitor)
 - [Network](CLI-Network)

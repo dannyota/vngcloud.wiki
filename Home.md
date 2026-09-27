@@ -32,9 +32,10 @@ rename; the module keeps the `vngcloud` name.
 - [CLI](CLI): commands, global flags, output, exit codes, and error
   classes.
 - [CLI: Billing](CLI-Billing), [CLI: Pricing](CLI-Pricing),
-  [CLI: Compute](CLI-Compute), [CLI: Network](CLI-Network),
-  [CLI: DNS](CLI-DNS), [CLI: CDN](CLI-CDN), and
-  [CLI: Monitor](CLI-Monitor): every operation, its flags, and an example.
+  [CLI: Compute](CLI-Compute), [CLI: IAM](CLI-IAM),
+  [CLI: Network](CLI-Network), [CLI: DNS](CLI-DNS),
+  [CLI: CDN](CLI-CDN), and [CLI: Monitor](CLI-Monitor): every
+  operation, its flags, and an example.
 
 ## Source
 
