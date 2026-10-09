@@ -18,6 +18,8 @@ rename; the module keeps the `vngcloud` name.
 - [CDN](CDN): the published GreenNode CDN IP ranges.
 - [Compute](Compute): vServer instances, images, and SSH keys, including
   importing and creating them.
+- [Container Registry](Container-Registry): repositories and users,
+  including writes and secret handling.
 - [IAM](IAM): service account writes, and their self-change and
   privileged-change guards.
 - [Monitor](Monitor): vMonitor synthetic checks, and pausing and resuming

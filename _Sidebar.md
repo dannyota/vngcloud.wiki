@@ -11,6 +11,7 @@
 - [CDN](CDN)
 - [Compute](Compute)
 - [DNS](DNS)
+- [Container Registry](Container-Registry)
 - [IAM](IAM)
 - [Monitor](Monitor)
 - [Monitor Alerts](Monitor-Alerts)
