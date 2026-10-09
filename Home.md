@@ -24,6 +24,7 @@ rename; the module keeps the `vngcloud` name.
   them.
 - [Monitor Alerts](Monitor-Alerts): notification channels, log projects,
   and alarms.
+- [Storage](Storage): vStorage regions, projects, and buckets (reads).
 - [Network](Network): security groups and their rules, VPCs, subnets,
   and Private DNS, including writes and waits.
 - [Network Route Tables](Network-RouteTables): route tables and routes.
@@ -43,8 +44,9 @@ rename; the module keeps the `vngcloud` name.
 - [CLI: Billing](CLI-Billing), [CLI: Pricing](CLI-Pricing),
   [CLI: Compute](CLI-Compute), [CLI: IAM](CLI-IAM),
   [CLI: Network](CLI-Network), [CLI: DNS](CLI-DNS),
-  [CLI: CDN](CLI-CDN), and [CLI: Monitor](CLI-Monitor): every
-  operation, its flags, and an example.
+  [CLI: CDN](CLI-CDN), [CLI: Monitor](CLI-Monitor), and
+  [CLI: Storage](CLI-Storage): every operation, its flags, and an
+  example.
 
 ## Source
 

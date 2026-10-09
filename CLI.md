@@ -19,6 +19,7 @@
 - [Portal](CLI-Portal)
 - [Pricing](CLI-Pricing)
 - [Project](CLI-Project)
+- [Storage](CLI-Storage)
 - [Tagging](CLI-Tagging)
 - [Volume](CLI-Volume)
 

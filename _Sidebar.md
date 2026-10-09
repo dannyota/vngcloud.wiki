@@ -20,6 +20,7 @@
 - [Network DHCP Options](Network-DHCPOptions)
 - [Network Virtual IPs](Network-VirtualIPs)
 - [Tagging](Tagging)
+- [Storage](Storage)
 - [Security](Security)
 - [Limitations](Limitations)
 
@@ -41,3 +42,4 @@
 - [CLI: ContainerRegistry](CLI-ContainerRegistry)
 - [CLI: GlobalLoadBalancer](CLI-GlobalLoadBalancer)
 - [CLI: Tagging](CLI-Tagging)
+- [CLI: Storage](CLI-Storage)
