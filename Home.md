@@ -28,6 +28,8 @@ rename; the module keeps the `vngcloud` name.
   and Private DNS, including writes and waits.
 - [Network Route Tables](Network-RouteTables): route tables and routes.
 - [Network ACLs](Network-ACLs): ACLs, rules, and subnet associations.
+- [Network DHCP Options](Network-DHCPOptions): DHCP options sets and the
+  set a VPC uses.
 - [Security](Security): what is safe by default, and cannot be turned off.
 - [Limitations](Limitations): GreenNode server behaviors the SDK works
   around but cannot fix.
