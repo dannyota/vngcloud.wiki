@@ -29,6 +29,8 @@ rename; the module keeps the `vngcloud` name.
   them.
 - [Monitor Alerts](Monitor-Alerts): notification channels, log projects,
   and alarms.
+- [Monitor Log Alarms](Monitor-Log-Alarms): creating, updating, and
+  deleting log alarms.
 - [Storage](Storage): vStorage regions, projects, and buckets (reads).
 - [Network](Network): security groups and their rules, VPCs, subnets,
   and Private DNS, including writes and waits.

@@ -17,6 +17,7 @@
 - [Load Balancer](LoadBalancer)
 - [Monitor](Monitor)
 - [Monitor Alerts](Monitor-Alerts)
+- [Monitor Log Alarms](Monitor-Log-Alarms)
 - [Network](Network)
 - [Network Route Tables](Network-RouteTables)
 - [Network ACLs](Network-ACLs)
