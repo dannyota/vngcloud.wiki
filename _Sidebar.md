@@ -19,6 +19,7 @@
 - [Network ACLs](Network-ACLs)
 - [Network DHCP Options](Network-DHCPOptions)
 - [Network Virtual IPs](Network-VirtualIPs)
+- [Tagging](Tagging)
 - [Security](Security)
 - [Limitations](Limitations)
 
@@ -39,3 +40,4 @@
 - [CLI: Volume](CLI-Volume)
 - [CLI: ContainerRegistry](CLI-ContainerRegistry)
 - [CLI: GlobalLoadBalancer](CLI-GlobalLoadBalancer)
+- [CLI: Tagging](CLI-Tagging)
