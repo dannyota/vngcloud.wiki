@@ -10,6 +10,7 @@
 - [Billing and Pricing](Billing-and-Pricing)
 - [CDN](CDN)
 - [Compute](Compute)
+- [Compute Servers](Compute-Servers)
 - [DNS](DNS)
 - [Container Registry](Container-Registry)
 - [IAM](IAM)
@@ -23,6 +24,7 @@
 - [Tagging](Tagging)
 - [Storage](Storage)
 - [Security](Security)
+- [Volume](Volume)
 - [Limitations](Limitations)
 
 **CLI**
