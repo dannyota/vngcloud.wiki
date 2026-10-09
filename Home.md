@@ -31,8 +31,8 @@ rename; the module keeps the `vngcloud` name.
   and alarms.
 - [Monitor Log Alarms](Monitor-Log-Alarms): creating, updating, and
   deleting log alarms.
-- [Storage](Storage): vStorage regions, projects, and buckets, including
-  bucket create and delete.
+- [Storage](Storage): vStorage regions, projects, buckets, and S3 keys,
+  including bucket and key create and delete.
 - [Network](Network): security groups and their rules, VPCs, subnets,
   and Private DNS, including writes and waits.
 - [Network Route Tables](Network-RouteTables): route tables and routes.
