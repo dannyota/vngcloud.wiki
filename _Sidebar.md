@@ -25,6 +25,8 @@
 - [Network Virtual IPs](Network-VirtualIPs)
 - [Tagging](Tagging)
 - [Storage](Storage)
+- [Storage: Bucket Policy](Storage-Bucket-Policy)
+- [Storage: Bucket Settings](Storage-Bucket-Settings)
 - [Security](Security)
 - [Volume](Volume)
 - [Limitations](Limitations)
