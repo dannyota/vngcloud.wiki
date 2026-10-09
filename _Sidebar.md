@@ -18,6 +18,7 @@
 - [Network Route Tables](Network-RouteTables)
 - [Network ACLs](Network-ACLs)
 - [Network DHCP Options](Network-DHCPOptions)
+- [Network Virtual IPs](Network-VirtualIPs)
 - [Security](Security)
 - [Limitations](Limitations)
 

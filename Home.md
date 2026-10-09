@@ -30,6 +30,7 @@ rename; the module keeps the `vngcloud` name.
 - [Network ACLs](Network-ACLs): ACLs, rules, and subnet associations.
 - [Network DHCP Options](Network-DHCPOptions): DHCP options sets and the
   set a VPC uses.
+- [Network Virtual IPs](Network-VirtualIPs): private virtual IP writes.
 - [Security](Security): what is safe by default, and cannot be turned off.
 - [Limitations](Limitations): GreenNode server behaviors the SDK works
   around but cannot fix.
