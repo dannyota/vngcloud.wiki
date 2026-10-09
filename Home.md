@@ -20,8 +20,11 @@ rename; the module keeps the `vngcloud` name.
   importing and creating them.
 - [Container Registry](Container-Registry): repositories and users,
   including writes and secret handling.
+- [DNS](DNS): hosted zones and records, including writes and waits.
 - [IAM](IAM): service account writes, and their self-change and
   privileged-change guards.
+- [Load Balancer](LoadBalancer): load balancers, pools, listeners, and L7
+  policies, including the price guard, writes, and waits.
 - [Monitor](Monitor): vMonitor synthetic checks, and pausing and resuming
   them.
 - [Monitor Alerts](Monitor-Alerts): notification channels, log projects,

@@ -14,6 +14,7 @@
 - [DNS](DNS)
 - [Container Registry](Container-Registry)
 - [IAM](IAM)
+- [Load Balancer](LoadBalancer)
 - [Monitor](Monitor)
 - [Monitor Alerts](Monitor-Alerts)
 - [Network](Network)
