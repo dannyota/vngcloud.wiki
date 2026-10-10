@@ -6,6 +6,7 @@
 
 ## Services
 
+- [Backup](CLI-Backup)
 - [Billing](CLI-Billing)
 - [CDN](CLI-CDN)
 - [Compute](CLI-Compute)

@@ -13,6 +13,7 @@ rename; the module keeps the `vngcloud` name.
 - [Configuration](Configuration): regions, projects, and endpoints.
 - [Errors](Errors): `APIError`, `LoginError`, and debug logging.
 - [Services](Services): every service client and its methods.
+- [Backup](Backup): Backup Center backends and policies in `hcm-3`.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
 - [CDN](CDN): the published GreenNode CDN IP ranges, plus the vCDN API key,
@@ -61,8 +62,8 @@ rename; the module keeps the `vngcloud` name.
   [CLI: Compute](CLI-Compute), [CLI: IAM](CLI-IAM),
   [CLI: Network](CLI-Network), [CLI: DNS](CLI-DNS),
   [CLI: CDN](CLI-CDN), [CLI: Monitor](CLI-Monitor),
-  [CLI: Storage](CLI-Storage), and [CLI: VKS](CLI-VKS): every operation,
-  its flags, and an example.
+  [CLI: Storage](CLI-Storage), [CLI: VKS](CLI-VKS), and
+  [CLI: Backup](CLI-Backup): every operation, its flags, and an example.
 
 ## Source
 

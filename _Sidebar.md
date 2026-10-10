@@ -7,6 +7,7 @@
 - [Configuration](Configuration)
 - [Errors](Errors)
 - [Services](Services)
+- [Backup](Backup)
 - [Billing and Pricing](Billing-and-Pricing)
 - [CDN](CDN)
 - [Compute](Compute)
@@ -53,3 +54,4 @@
 - [CLI: Tagging](CLI-Tagging)
 - [CLI: Storage](CLI-Storage)
 - [CLI: VKS](CLI-VKS)
+- [CLI: Backup](CLI-Backup)
