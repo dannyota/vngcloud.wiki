@@ -15,7 +15,8 @@ rename; the module keeps the `vngcloud` name.
 - [Services](Services): every service client and its methods.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
-- [CDN](CDN): the published GreenNode CDN IP ranges.
+- [CDN](CDN): the published GreenNode CDN IP ranges, plus the vCDN API key,
+  certificate, and API key reads.
 - [Compute](Compute): vServer instances, images, and SSH keys, including
   importing and creating them.
 - [Container Registry](Container-Registry): repositories and users,
