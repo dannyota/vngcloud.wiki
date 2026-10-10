@@ -46,6 +46,7 @@ rename; the module keeps the `vngcloud` name.
   set a VPC uses.
 - [Network Virtual IPs](Network-VirtualIPs): private virtual IP writes.
 - [Tagging](Tagging): reading and writing resource tags.
+- [VKS](VKS): Kubernetes cluster inventory, versions, and quota.
 - [Security](Security): what is safe by default, and cannot be turned off.
 - [Limitations](Limitations): GreenNode server behaviors the SDK works
   around but cannot fix.
@@ -59,9 +60,9 @@ rename; the module keeps the `vngcloud` name.
 - [CLI: Billing](CLI-Billing), [CLI: Pricing](CLI-Pricing),
   [CLI: Compute](CLI-Compute), [CLI: IAM](CLI-IAM),
   [CLI: Network](CLI-Network), [CLI: DNS](CLI-DNS),
-  [CLI: CDN](CLI-CDN), [CLI: Monitor](CLI-Monitor), and
-  [CLI: Storage](CLI-Storage): every operation, its flags, and an
-  example.
+  [CLI: CDN](CLI-CDN), [CLI: Monitor](CLI-Monitor),
+  [CLI: Storage](CLI-Storage), and [CLI: VKS](CLI-VKS): every operation,
+  its flags, and an example.
 
 ## Source
 

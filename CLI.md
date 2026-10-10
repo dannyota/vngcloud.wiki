@@ -21,6 +21,7 @@
 - [Project](CLI-Project)
 - [Storage](CLI-Storage)
 - [Tagging](CLI-Tagging)
+- [VKS](CLI-VKS)
 - [Volume](CLI-Volume)
 
 To find the IDs `compute create-server` and `compute quote-create-server` take, see [IDs for Create Server](IDs-for-Create-Server).

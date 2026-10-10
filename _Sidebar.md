@@ -29,6 +29,7 @@
 - [Storage: Bucket Settings](Storage-Bucket-Settings)
 - [Security](Security)
 - [Volume](Volume)
+- [VKS](VKS)
 - [Limitations](Limitations)
 
 **CLI**
@@ -51,3 +52,4 @@
 - [CLI: GlobalLoadBalancer](CLI-GlobalLoadBalancer)
 - [CLI: Tagging](CLI-Tagging)
 - [CLI: Storage](CLI-Storage)
+- [CLI: VKS](CLI-VKS)
