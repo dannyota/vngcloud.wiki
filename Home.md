@@ -54,6 +54,8 @@ rename; the module keeps the `vngcloud` name.
 
 - [CLI](CLI): commands, global flags, output, exit codes, and error
   classes.
+- [IDs for Create Server](IDs-for-Create-Server): the command or call that
+  finds each ID a server quote or create takes.
 - [CLI: Billing](CLI-Billing), [CLI: Pricing](CLI-Pricing),
   [CLI: Compute](CLI-Compute), [CLI: IAM](CLI-IAM),
   [CLI: Network](CLI-Network), [CLI: DNS](CLI-DNS),

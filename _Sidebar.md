@@ -34,6 +34,7 @@
 **CLI**
 
 - [CLI](CLI)
+- [IDs for Create Server](IDs-for-Create-Server)
 - [CLI: Billing](CLI-Billing)
 - [CLI: Pricing](CLI-Pricing)
 - [CLI: Compute](CLI-Compute)
