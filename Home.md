@@ -35,6 +35,8 @@ rename; the module keeps the `vngcloud` name.
   deleting log alarms.
 - [Storage](Storage): vStorage regions, projects, buckets, and S3 keys,
   including bucket and key create and delete.
+- [Storage: Projects](Storage-Projects): regional package prices, purchase,
+  and deletion.
 - [Storage: Bucket Policy](Storage-Bucket-Policy): the per-bucket key
   policy, its template, and the rules.
 - [Storage: Bucket Settings](Storage-Bucket-Settings): bucket versioning

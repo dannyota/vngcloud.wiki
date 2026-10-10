@@ -1,12 +1,9 @@
 # Storage
 
 `storage` is a separate package, `danny.vn/vngcloud/storage`, with its own
-`New(cfg)`. It manages vStorage object storage: it reads the vStorage regions
-and the projects in a region, lists, creates, and deletes the buckets in a
-project and the project's S3 keys, attaches a key to an IAM service account,
-and reads and sets a bucket's policy, versioning, and CORS rules. It covers the
-management plane only. To read or write objects, use an S3 client such as
-rclone with an S3 key.
+`New(cfg)`. It manages projects, buckets, S3 keys, IAM key attachments,
+regions, bucket policies, versioning, and CORS. Use an S3 client with an
+S3 key to read or write objects.
 
 `storage` calls the vStorage console API, which GreenNode does not document.
 It may change without notice.
@@ -26,7 +23,6 @@ import (
 
 func main() {
 	ctx := context.Background()
-
 	cfg, err := vngcloud.NewConfig(
 		vngcloud.WithRegion("hcm-3"),
 		vngcloud.WithIAMUser(&vngcloud.IAMUserAuth{
@@ -38,7 +34,6 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
 	client := storage.New(cfg)
 	_ = ctx
 	_ = client
@@ -61,94 +56,31 @@ case. An empty `Region` maps the config region: `hcm-3` to `HCM04` and
 and sends the region ID in the `region` and `region_id` headers of every
 other call. The server returns only the projects of that region.
 
-```go
-regions, err := client.ListRegions(ctx, nil)
-if err != nil {
-	log.Fatal(err)
-}
-for _, r := range regions.Items {
-	log.Printf("%s %s", r.Name, r.S3Host)
-}
-```
-
 `Region` has `ID`, `Name`, `DisplayingName`, `Description`, `BackendType`,
 `S3Host`, `VOSAPIHost`, `AccountURL`, `AuthHost`, and `Status`. `S3Host` is
 the endpoint for an S3 client.
 
 ## Projects
 
-A vStorage project is a paid storage package in one region.
-
-```go
-projects, err := client.ListProjects(ctx, &storage.ListProjectsInput{Region: "HCM04"})
-if err != nil {
-	log.Fatal(err)
-}
-for _, p := range projects.Items {
-	log.Printf("%s %s", p.ID, p.Name)
-}
-```
-
-An account with no project gets an empty `Items`, not an error. Other
-storage calls need a project ID, so they cannot run until the account has
-one.
+`ListProjects` reads paid packages in one region and returns empty `Items`
+when none exist. Bucket and key calls require an existing project ID.
 
 `Project` has `ID`, `Name`, `RegionID`, `RegionName`, `Status`,
 `TotalQuota` (GB), `StartTime`, `EndTime`, and `Period`. `Period` is zero
-when the API returns null.
+when the API returns null. `ProjectType`, `ProjectTypeName`,
+`PurchaseTypeID`, and `PurchaseTypeName` describe its package.
+`EnableAutoRenew` and `AutoRenewPeriod` are pointers so missing settings
+differ from false and zero.
 
-## Project pricing
-
-`ListProjectTypes` reads the regional catalog, monthly purchase type, and
-quota configuration. It quotes each active monthly offer at its minimum
-quota. Each call reads fresh prices and configuration.
-Both pricing methods validate both regions before authentication or requests,
-even with endpoint overrides. Config must use `hcm-3` or `han-1`; explicit
-vStorage names must match `HCM04` or `HAN02`, ignoring case. Price requests
-refuse redirects and retain retries for transient failures.
-
-```go
-types, err := client.ListProjectTypes(ctx, nil)
-if err != nil {
-	log.Fatal(err)
-}
-log.Println(len(types.Items))
-
-quote, err := client.QuoteCreateProject(ctx, &storage.CreateProjectInput{
-	Type:    "Gold",
-	QuotaGB: 30,
-})
-if err != nil {
-	log.Fatal(err)
-}
-log.Printf("monthly %.0f, total %.0f %s", quote.MonthlyPrice,
-	quote.TotalPrice, quote.Currency)
-```
-
-Use the exact catalog `Name`, such as `Gold` or `Instant-Archive-2`.
-`ProjectType` preserves descriptions, SKU metadata, billable resources, storage
-policy, and `AllowPeriod`. Offers include purchase type, price key, nullable
-period, quota limits in GB, quoted quota, monthly price, and currency.
-`StepQuotaGB` is null because the API supplies no step. Unknown purchases
-remain visible without a quote; their `QuotedQuotaGB` stays zero.
-
-`QuoteCreateProject` places no order. `QuotaGB` must be a positive integer
-within configured limits. Disabled, ambiguous, unknown, or non-monthly types
-return `vngcloud.ErrInvalidInput`. Missing or malformed configuration returns
-`*vngcloud.APIError` before pricing.
-
-Quotes ignore `Name`, `MaxPrice`, and `NoWait`; Input has no `Period`.
-`MonthlyPrice` and `TotalPrice` equal `OptimumPrice` for one month in VND.
-Output preserves original price, discounts, and property prices with nullable
-names and descriptions. Zero or negative prices return `vngcloud.ErrUnpriced`.
-Missing, null, malformed, or non-finite prices return `*vngcloud.APIError`.
+See [Storage: Projects](Storage-Projects) for project pricing, purchase,
+and deletion.
 
 ## Buckets
 
 ```go
 buckets, err := client.ListBuckets(ctx, &storage.ListBucketsInput{
 	Region:    "HCM04",
-	ProjectID: projects.Items[0].ID,
+	ProjectID: projectID,
 })
 if err != nil {
 	log.Fatal(err)
@@ -158,7 +90,7 @@ for _, b := range buckets.Items {
 }
 
 detail, err := client.GetBucket(ctx, &storage.GetBucketInput{
-	ProjectID: projects.Items[0].ID,
+	ProjectID: projectID,
 	Bucket:    buckets.Items[0].Name,
 })
 if err != nil {
@@ -235,14 +167,6 @@ to 30 seconds.
   The delete was accepted: do not send it again. Read the bucket later to
   confirm.
 
-```go
-_, err = client.DeleteBucket(ctx, &storage.DeleteBucketInput{
-	ProjectID: projectID,
-	Bucket:    "my-bucket",
-	NoWait:    true,
-})
-```
-
 With `NoWait`, `DeleteBucket` returns once the server accepts the `DELETE`
 and does not read the bucket again. Poll `GetBucket` until it returns
 `vngcloud.ErrNotFound` before you reuse the name, and treat code `-1` and
@@ -251,12 +175,10 @@ can stop at its first read's error, sending no `DELETE`.
 
 ## S3 keys
 
-An S3 key is an access key and a secret for one project. An S3 client signs
-its requests with it. The key has the rights of the IAM user that made it, on
-every bucket of the project, so make keys only with an IAM user that is
-scoped to vStorage. The server takes no name for a key, and an account holds
-at most 10. A key made this way is unrestricted. To scope a key, attach it to a
-service account ([below](#service-account-keys)).
+An S3 key grants its IAM creator's storage rights. Create keys only with an
+IAM user scoped to vStorage. The API takes no name and allows at most ten
+keys per account. A new key is unrestricted until attached to a service
+account ([below](#service-account-keys)).
 
 ```go
 created, err := client.CreateS3Key(ctx, &storage.CreateS3KeyInput{
@@ -316,9 +238,7 @@ A key works on the data plane. With the AWS CLI, put the access key and
 secret in a credentials file and point `AWS_SHARED_CREDENTIALS_FILE` at it,
 then use the endpoint from `Region.S3Host` and the region name:
 
-```sh
-AWS_DEFAULT_REGION=HCM04 aws s3 ls --endpoint-url https://hcm04.vstorage.vngcloud.vn
-```
+Use `AWS_DEFAULT_REGION=HCM04` and `--endpoint-url` with the S3 host.
 
 ## Service account keys
 
