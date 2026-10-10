@@ -15,8 +15,10 @@ type APIError struct {
 }
 ```
 
-`Code` is the API's own error code when the response carries one. When it
-does not, including a null code or one that is just the HTTP status repeated,
+`Code` accepts only JSON strings and numbers. Other code types use the
+status-derived fallback. `Code` is the API's own error code when the response
+carries one. When it does not, including a null code or one that is just the
+HTTP status repeated,
 `Code` falls back to a status-derived value, so it is never empty for a
 4xx or 5xx response:
 
@@ -37,7 +39,11 @@ wrapper `{"errors":[{"code","message"}]}`. In the wrapper, the first object
 entry gives `Code` and the messages of all object entries are joined with
 `; `. An empty list or a list with only `null` or non-object entries leaves the
 status text as `Message` and the status-derived `Code`. No other body field
-reaches the error.
+reaches the error. Echoed access tokens and vCDN API keys are replaced with
+`[redacted]` in `Code` and `Message`, including errors carried in HTTP 2xx
+envelopes. Envelope errors redact the final sent credential even when another
+request refreshes the shared token. Redirect refusal messages redact raw host
+names before quoting them.
 
 `Err` wraps a sentinel matching the failure, so `errors.Is` works without
 inspecting `Code` or `StatusCode` directly:
@@ -61,7 +67,25 @@ vngcloud.ErrorCode(err)     // APIError.Code, or "" for a non-APIError
 
 A service can map its own error shape onto `NotFound`; see the billing
 wiki page for an example. That mapping always wins over the status-derived
-fallback above.
+fallback above. Classification uses the message before credential redaction.
+
+Network failure messages use fixed descriptions, such as `canceled`,
+`timed out`, or the network operation that failed. Unknown causes use
+`network request failed`. Certificate failures name the class: unknown
+authority, hostname mismatch, or invalid certificate. Other TLS certificate
+verification failures use `TLS certificate verification failed`. Certificate
+subjects and details are withheld. Errors never include request URLs,
+redirect paths, or query values. Cross-host redirect errors name only the
+source and target hosts. DNS lookup failures use `no such host`, prefixed
+by the network operation when available. DNS names, servers, and raw details
+are withheld. Cancellation and deadlines still match their context
+sentinels with `errors.Is`. Network error chains expose fixed text and safe
+sentinels, never the original URL error or arbitrary transport cause.
+Timeouts retain a `net.Error` whose `Timeout()` returns true. Connection resets
+use `connection reset`, prefixed by the network operation when available.
+
+JSON decode failures use `response failed to decode`. Syntax failures keep a
+safe `*json.SyntaxError` and its offset without exposing the response text.
 
 ## LoginError
 
@@ -108,8 +132,8 @@ if errors.As(err, &loginErr) {
 the SDK; without it, nothing is logged. With it, at Debug level:
 
 - Every HTTP attempt logs one `request` record with `method`, `path` (the
-  URL path, with no query string), `status` (omitted when no response was
-  received), and `duration`.
+  URL path, with no query string and with credentials and explicit secrets
+  redacted), `status` (omitted when no response was received), and `duration`.
 - An IAM User login logs `login started` before the attempt and
   `login finished` with `ok` (`true` or `false`) after. Login's own HTTP
   requests are not logged as `request` records.
