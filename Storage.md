@@ -77,8 +77,7 @@ the endpoint for an S3 client.
 
 ## Projects
 
-A vStorage project is a paid storage package in one region. The SDK cannot
-create one: buy it in the console.
+A vStorage project is a paid storage package in one region.
 
 ```go
 projects, err := client.ListProjects(ctx, &storage.ListProjectsInput{Region: "HCM04"})
@@ -97,6 +96,52 @@ one.
 `Project` has `ID`, `Name`, `RegionID`, `RegionName`, `Status`,
 `TotalQuota` (GB), `StartTime`, `EndTime`, and `Period`. `Period` is zero
 when the API returns null.
+
+## Project pricing
+
+`ListProjectTypes` reads the regional catalog, monthly purchase type, and
+quota configuration. It quotes each active monthly offer at its minimum
+quota. Each call reads fresh prices and configuration.
+Both pricing methods validate both regions before authentication or requests,
+even with endpoint overrides. Config must use `hcm-3` or `han-1`; explicit
+vStorage names must match `HCM04` or `HAN02`, ignoring case. Price requests
+refuse redirects and retain retries for transient failures.
+
+```go
+types, err := client.ListProjectTypes(ctx, nil)
+if err != nil {
+	log.Fatal(err)
+}
+log.Println(len(types.Items))
+
+quote, err := client.QuoteCreateProject(ctx, &storage.CreateProjectInput{
+	Type:    "Gold",
+	QuotaGB: 30,
+})
+if err != nil {
+	log.Fatal(err)
+}
+log.Printf("monthly %.0f, total %.0f %s", quote.MonthlyPrice,
+	quote.TotalPrice, quote.Currency)
+```
+
+Use the exact catalog `Name`, such as `Gold` or `Instant-Archive-2`.
+`ProjectType` preserves descriptions, SKU metadata, billable resources, storage
+policy, and `AllowPeriod`. Offers include purchase type, price key, nullable
+period, quota limits in GB, quoted quota, monthly price, and currency.
+`StepQuotaGB` is null because the API supplies no step. Unknown purchases
+remain visible without a quote; their `QuotedQuotaGB` stays zero.
+
+`QuoteCreateProject` places no order. `QuotaGB` must be a positive integer
+within configured limits. Disabled, ambiguous, unknown, or non-monthly types
+return `vngcloud.ErrInvalidInput`. Missing or malformed configuration returns
+`*vngcloud.APIError` before pricing.
+
+Quotes ignore `Name`, `MaxPrice`, and `NoWait`; Input has no `Period`.
+`MonthlyPrice` and `TotalPrice` equal `OptimumPrice` for one month in VND.
+Output preserves original price, discounts, and property prices with nullable
+names and descriptions. Zero or negative prices return `vngcloud.ErrUnpriced`.
+Missing, null, malformed, or non-finite prices return `*vngcloud.APIError`.
 
 ## Buckets
 
