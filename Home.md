@@ -9,15 +9,17 @@ rename; the module keeps the `vngcloud` name.
 
 - [Getting Started](Getting-Started): install, create a client, list
   resources.
-- [Authentication](Authentication): IAM User login, TOTP, and static tokens.
+- [Authentication](Authentication): IAM User and service-account login,
+  TOTP, static tokens, and custom credential providers.
 - [Configuration](Configuration): regions, projects, and endpoints.
 - [Errors](Errors): `APIError`, `LoginError`, and debug logging.
-- [Services](Services): every service client and its methods.
+- [Services](Services): service overview, SDK method examples, and links
+  to detailed guides.
 - [Backup](Backup): Backup Center backends and policies in `hcm-3`.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
-- [CDN](CDN): the published GreenNode CDN IP ranges, plus the vCDN API key,
-  certificate, and API key reads.
+- [CDN](CDN): published GreenNode CDN IP ranges, vCDN certificate and API
+  key reads, Web Accelerator reads and writes, and traffic analytics.
 - [Compute](Compute): vServer instances, images, and SSH keys, including
   importing and creating them.
 - [Container Registry](Container-Registry): repositories and users,
@@ -33,16 +35,28 @@ rename; the module keeps the `vngcloud` name.
   and alarms.
 - [Monitor Log Alarms](Monitor-Log-Alarms): creating, updating, and
   deleting log alarms.
-- [Storage](Storage): vStorage regions, projects, buckets, and S3 keys,
-  including bucket and key create and delete.
-- [Storage: Projects](Storage-Projects): regional package prices, purchase,
-  and deletion.
+- [Storage](Storage): vStorage regions, projects, buckets, S3 keys, and
+  bucket settings, including bucket and key writes.
+- [Storage Workload Access](Storage-Workload-Access): application identities,
+  bucket grants, private key handoff, rotation, and network prerequisites for
+  vServer and VKS.
+- [Storage Objects](Storage-Objects): native SDK and CLI binary object
+  uploads and downloads, one-page listing, HEAD metadata, current-name
+  deletion with `--yes`, and server-side copy with `--replace --yes`.
+- [Storage Object Copy](Storage-Objects-Copy): replacement consent,
+  retained source, metadata limits, and ambiguous-result recovery.
+- [Storage: Projects](Storage-Projects): package price discovery, purchase,
+  deletion, and auto-renew state and updates.
 - [Storage: Bucket Policy](Storage-Bucket-Policy): the per-bucket key
   policy, its template, and the rules.
 - [Storage: Bucket Settings](Storage-Bucket-Settings): bucket versioning
-  and CORS rules.
+  and encryption, plus CORS rules.
 - [Network](Network): security groups and their rules, VPCs, subnets,
   and Private DNS, including writes and waits.
+- [Public NAT](Network-NAT): inventory, zone and package catalogs, quotes,
+  and guarded create and delete operations; paid writes require IAM-user
+  login in `han-1`.
+- [Site-to-site VPN](Network-VPN): VPN inventory with sites and tunnels.
 - [Network Route Tables](Network-RouteTables): route tables and routes.
 - [Network ACLs](Network-ACLs): ACLs, rules, and subnet associations.
 - [Network DHCP Options](Network-DHCPOptions): DHCP options sets and the
@@ -69,7 +83,7 @@ rename; the module keeps the `vngcloud` name.
 
 ## Source
 
-These pages are published from
+The Wiki mirrors reviewed documentation in
 [`docs/wiki/`](https://github.com/dannyota/vngcloud/tree/master/docs/wiki) in
-the repository. Edit them there; changes made in the wiki web UI are overwritten
-on the next sync.
+the repository. Submit documentation changes there for review. Changes made
+only in the Wiki web UI can be overwritten by a later sync.

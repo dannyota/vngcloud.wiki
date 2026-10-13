@@ -1,5 +1,8 @@
 # Services
 
+This overview links to service guides and shows selected SDK method examples.
+Use each guide for its supported operations, prerequisites, and recovery rules.
+
 Each GreenNode product is its own package, for example
 `danny.vn/vngcloud/compute`. Every package has `New(cfg vngcloud.Config)
 *Client`, built from the same `Config` other services use, and read methods
@@ -9,17 +12,18 @@ lacks access to that product or region. A required Input field is marked
 "required"; passing it empty, or passing a nil Input when a field is
 required, returns `vngcloud.ErrInvalidInput` before any request.
 
-`billing` and `pricing` cover writes too: budgets can be created, changed,
-paused, and deleted. See [Billing and Pricing](Billing-and-Pricing).
+`billing` covers budget writes: budgets and thresholds can be created,
+changed, and deleted. `pricing` reads price quotes. See
+[Billing and Pricing](Billing-and-Pricing).
 `dns` covers hosted zone and record writes too: zones and records can be
 created, changed, and deleted. See [DNS](DNS). `loadbalancer` covers
 load balancer writes too: a load balancer can be created, resized, and
 deleted, with its pools, members, listeners, and L7 policies. See
-[Load Balancer](LoadBalancer). `network` covers
-security group and rule writes too: groups and rules can be created,
-changed, and deleted. See [Network](Network). `compute` covers SSH key
-writes too: a key can be imported, created, or deleted (see
-[Compute](Compute)), and paid server writes: a server can be created,
+[Load Balancer](LoadBalancer). `network` covers security group and rule
+writes, Public NAT purchase and deletion, route and ACL writes, and subnet
+associations. See [Network](Network) and [Public NAT](Network-NAT).
+`compute` covers SSH key writes: a key can be imported, created, or deleted
+(see [Compute](Compute)), and paid server writes: a server can be created,
 started, stopped, rebooted, renamed, resized, and deleted (see
 [Compute Servers](Compute-Servers)). `volume` covers paid volume
 writes: a volume can be created, deleted, attached, detached, and resized.
@@ -62,20 +66,24 @@ create/delete still require SDK IAM-user login in Hanoi. See
 
 | Product | Package | Coverage | Model Shape | Notes |
 |---|---|---|---|---|
+| Billing | `billing` | Budgets, thresholds, cost, balance, alerts, prepaid resources | Typed | Budgets and thresholds support writes; see [Billing and Pricing](Billing-and-Pricing). |
+| Pricing | `pricing` | Generic resource price quotes | Typed | Quotes are reads; see [Billing and Pricing](Billing-and-Pricing). |
 | Backup Center | `backup` | Backends and policies | Typed | See [Backup](Backup); `hcm-3` only, no project scope. |
 | Project | `project` | Project listing for the configured region | Typed | Used by optional project discovery. |
 | Portal | `portal` | User info, zones, quota usage, quota detail, tag quota | Typed zones; map-backed account and quotas | Useful for account and quota metadata. |
-| Compute | `compute` | Servers, server detail, SSH keys plus SSH key writes, placement groups, placement policies, images, plus paid server writes | Typed | Some methods flatten nested data already returned by list APIs; see [Compute](Compute) for SSH key writes and [Compute Servers](Compute-Servers) for server writes. |
-| Volume | `volume` | Volumes, volume detail, underlying volume, snapshots, volume types, type zones, encryption types, plus volume create and delete | Typed | Includes a convenience method for walking snapshots; see [Volume](Volume) for writes. |
-| Network | `network` | VPCs, subnets, WAN IPs, interfaces, security groups, rules, virtual IPs, address pairs, routes, peerings, ACLs, interconnects, endpoints, plus security group and rule writes | Typed | Some methods discover VNetwork region metadata before reading resources; see [Network](Network) for writes and waits. |
+| Compute | `compute` | Servers, SSH keys and writes, placement groups and policies, images, flavor price discovery, paid server writes | Typed | Some methods flatten nested list data; see [Compute](Compute) and [Compute Servers](Compute-Servers). |
+| Volume | `volume` | Volumes, underlying volumes, snapshots and policies, volume types and encryption types, price discovery, create, delete, attach, detach, resize | Typed | See [Volume](Volume) for discovery, snapshot policies, and write behavior. |
+| Network | `network` | VPCs, subnets, WAN IPs, interfaces, security groups, virtual IPs, routes, ACLs, endpoints, DHCP options, VPN inventory, Public NAT inventory and catalogs, public-IP price discovery, NAT quotes and writes | Typed | NAT create/delete supports `han-1` with IAM-user login; see [Network](Network), [Network-VPN](Network-VPN), and [Network-NAT](Network-NAT). |
 | Load Balancer | `loadbalancer` | Load balancers, listeners, pools, health monitors, pool members, policies, tags, packages, certificates, plus certificate writes, create/resize price quotes, and load balancer, pool, listener, and policy writes | Typed | Requires IAM User permissions for the target load balancer resources; see [Load Balancer](LoadBalancer) for writes, the price guard, and waits. |
 | Global Load Balancer | `globalloadbalancer` | Packages, regions, load balancers, listeners, pools, pool members, usage history | Typed | Catalog methods do not require project selection. |
 | DNS | `dns` | Hosted zones and records, plus zone and record writes | Typed | Not project-scoped like regional compute resources; see [DNS](DNS) for writes and waits. |
 | Container Registry | `containerregistry` | Repositories and users, plus repository and user create and delete | Typed | See [Container Registry](Container-Registry) for writes, waits, and secret handling. |
+| CDN | `cdn` | Public IP ranges, vCDN certificates and API keys, Web Accelerator reads and updates, enable/disable, traffic analytics | Typed | vCDN calls use an API key; see [CDN](CDN). |
+| Monitor | `monitor` | Uptime checks, probe locations, notification channels, log projects, and alarms | Typed | See [Monitor](Monitor), [Monitor Alerts](Monitor-Alerts), and [Monitor Log Alarms](Monitor-Log-Alarms) for reads and writes. |
 | IAM | `iam` | Caller identity, IAM users, IAM actions, policies, groups, service accounts, plus service account, policy, and group writes | Typed | Page numbers start at 0, as in VKS; see [IAM](#iam) below for writes and guards. |
 | Tagging | `tagging` | Resource tag reads, plus tag writes | Typed | One tag API serves every resource type; see [Tagging](Tagging) for `TagResource` and its errors. |
-| Storage | `storage` | vStorage regions and projects, buckets, bucket detail, S3 keys, plus bucket and S3 key writes | Typed | Calls an undocumented console API. See [Storage](Storage). |
-| VKS | `vks` | Clusters, versions, quota | Typed | [VKS](VKS). |
+| Storage | `storage` | Console management, native S3 object PUT/GET/DELETE/COPY, listing, HEAD, regions, projects, buckets, settings, S3 keys, project purchase, deletion, and auto-renew updates | Typed | Management uses the undocumented console API; native object operations use explicit S3 credentials. See [Storage](Storage), [Storage Objects](Storage-Objects), [Storage Workload Access](Storage-Workload-Access), [Storage Projects](Storage-Projects), and [Storage Bucket Settings](Storage-Bucket-Settings). |
+| VKS | `vks` | Cluster inventory, versions, quota | Typed | Read-only operations; see [VKS](VKS). |
 
 ## Project
 
@@ -382,10 +390,20 @@ storageClient.ListProjects(ctx, in) // Region (optional; defaults from cfg's reg
 storageClient.ListBuckets(ctx, in)  // ProjectID (required), Region
 storageClient.GetBucket(ctx, in)    // ProjectID (required), Bucket (required), Region
 storageClient.ListS3Keys(ctx, in)   // ProjectID (required), Region
+
+objectClient, err := storage.NewObjectClient(storage.ObjectConfig{
+	Region: "HCM04", Credentials: storage.ObjectCredentials{
+		AccessKeyID: vngcloud.Secret("<access-key-id>"),
+		SecretAccessKey: vngcloud.Secret("<secret-access-key>"),
+	},
+}) // native S3 data plane; credentials stay in memory
 ```
 
-`Region` is a vStorage region name, `HCM04` or `HAN02`. Empty maps `hcm-3`
-to `HCM04` and `han-1` to `HAN02`. `storage` also writes buckets and S3 keys;
+For the `storage.New(cfg)` management calls above, `Region` is a vStorage
+region name, `HCM04` or `HAN02`. Empty maps `hcm-3` to `HCM04` and `han-1` to
+`HAN02`. The native `ObjectConfig.Region` requires the exact value `HCM04` or
+`HAN02`; it does not use the management region defaults. `storage` also
+writes buckets and S3 keys;
 see [Storage](Storage) for `CreateBucket`, `DeleteBucket`, `CreateS3Key`,
 and `DeleteS3Key`, the console API's envelope errors, and the state of an
 account with no project.
