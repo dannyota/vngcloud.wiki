@@ -140,6 +140,14 @@ computeClient.QuoteCreateServer(ctx, in)        // *compute.CreateServerInput
 already returned by server and server-group list APIs. They do not require
 extra API calls.
 
+Server reads and write results expose a derived `compute.Server.PublicIP`
+from internal floating addresses. CLI queries can select `Server.PublicIP`
+or `Items[].PublicIP`; standard Go JSON marshaling omits the field.
+Server read and rename responses are bounded at 8 MiB and reject unsafe
+partial data. Empty values do not prove that no IP is allocated. See
+[Public address](Compute-Servers#public-address) for derivation,
+credential protection, and strict-output/unkeyed-literal compatibility.
+
 SSH key writes (`ImportSSHKey`, `CreateSSHKey`, `DeleteSSHKey`) and the
 `vngcloud.Secret` a create returns are on the [Compute](Compute) page.
 Server writes (`CreateServer`, `DeleteServer`, `StartServer`,
@@ -188,7 +196,8 @@ without ordering it; see
 ## Network
 
 `network` imports `compute` for the `compute.Server` model, since
-`ListServersBySecurityGroup` returns full server objects.
+`ListServersBySecurityGroup` returns full server objects with the same
+derived public address and bounded response handling.
 
 ```go
 networkClient := network.New(cfg)
@@ -339,7 +348,8 @@ handling are on the [Container Registry](Container-Registry) page.
 ```go
 iamClient := iam.New(cfg)
 iamClient.GetCallerIdentity(ctx, nil)
-iamClient.ListUsers(ctx, in)                   // Page, Size
+iamClient.ListUsers(ctx, in)                   // Name, Page, Size
+iamClient.GetUser(ctx, in)                     // UserID (required)
 iamClient.ListActions(ctx, nil)
 iamClient.ListServiceAccounts(ctx, in)         // Name, Page, Size
 iamClient.GetServiceAccount(ctx, in)           // ServiceAccountID (required)
@@ -359,11 +369,18 @@ including every service account call, runs on the dashboard host. Page
 numbers start at 0 in `iam`, as in `vks`: `Page: 0` is the
 first page, and a non-positive `Size` sends `vngcloud.DefaultPageSize`.
 
+`GetUser` exposes nullable MFA factor state, without factor secrets. Google
+MFA administration requires external enrolment and verified-enable state; see
+[IAM](IAM#google-mfa) for guards, consent, and recovery limits.
+
 `Policy.Managed()` reports whether a policy is one GreenNode manages: it
 can be read and attached, but never updated or deleted.
 
-`iam` also writes service accounts, policies, and groups; see
-[IAM](IAM) for `CreateServiceAccount`, `UpdateServiceAccount`,
+`iam` also creates and deletes IAM users, resets their passwords, administers
+existing verified Google MFA factors, and writes service accounts,
+policies, and groups; see
+[IAM](IAM) for `CreateUser`, `DeleteUser`, `ResetUserPassword`, `EnableUserMFA`,
+`DisableUserMFA`, `CreateServiceAccount`, `UpdateServiceAccount`,
 `ResetServiceAccountSecret`, `DeleteServiceAccount`, `CreatePolicy`,
 `UpdatePolicy`, `DeletePolicy`, `AttachServiceAccountPolicy`,
 `DetachServiceAccountPolicy`, `AttachUserPolicy`, `DetachUserPolicy`,

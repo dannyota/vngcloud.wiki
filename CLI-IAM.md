@@ -118,6 +118,23 @@ Needs --secret-file <path>: the client secret is returned once, and this command
 vngcloud iam create-service-account --name <name> --secret-file <secret-file>
 ```
 
+## create-user
+
+Kind: Write.
+
+Requires exactly one of --password-file <path> (or - for stdin) and --secret-file <new-path>. Password cannot be supplied through argv or --cli-input-json. --password-length applies only to generation: 8 to 50 characters, default 32, with uppercase, lowercase, digits, and @. Input files must be regular and private on Unix; a symlink to one is allowed. Input is capped at 4096 bytes, removes one final LF or CRLF, preserves spaces, and rejects controls and invalid UTF-8. Stdin refuses a terminal, requires EOF within 30 seconds, honors cancellation, and cannot be combined with file:// JSON. Read-only refuses before password input. Generated passwords are saved exclusively at mode 0600, including uncertain and accepted-but-unconfirmed outcomes. Use a trusted private parent directory; parent symlinks are followed, and Unix modes do not guarantee Windows access controls. Password always prints redacted; SecretFile appears only after a generated password is saved. Errors print no partial output. RequestFailed exits 1 for either create outcome sentinel, even if confirmation failed with 401 or 404. An uncertain outcome does not establish password ownership: do not retry; reconcile with list-users --name and other administrators before trusting the password, resetting or deleting a candidate. SecretFileFailed sends no cleanup request and names manual delete-user --user-id <id> --yes recovery; a removal failure warns that a partial file may remain. Process termination before persistence can lose the generated password. Creation attaches no rights and configures no MFA. See [IAM](IAM#iam-users).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--username` | `string` | yes |
+| `--password-length` | `int` |  |
+| `--password-file` | `string` |  |
+| `--secret-file` | `string` |  |
+
+```sh
+vngcloud iam create-user --username <username> --secret-file <private-directory>/password
+```
+
 ## delete-group
 
 Kind: Write, destructive.
@@ -158,6 +175,20 @@ Refuses, before any request, with error code SelfChange when the service account
 
 ```sh
 vngcloud iam delete-service-account --service-account-id <service-account-id> --yes
+```
+
+## delete-user
+
+Kind: Write, destructive.
+
+Requires --yes. Refuses the caller's own user (SelfChange), root or unknown callers (PrivilegedChange), and an unproven IAM origin or mismatched ID (RequestFailed). Guard refusals may read but send no DELETE. No privilege or attachment guard applies; server 409 remains Conflict, without automatic detach. DELETE keeps SDK retries; a final 404 remains NotFound. After an uncertain delete, inspect the same ID with get-user. See [IAM](IAM#iam-users).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--user-id` | `string` | yes |
+
+```sh
+vngcloud iam delete-user --user-id <user-id> --yes
 ```
 
 ## detach-group-policy
@@ -205,6 +236,36 @@ Refuses, before any request, with error code SelfChange when the user is the cal
 vngcloud iam detach-user-policy --policy-id <policy-id> --user-id <user-id> --yes
 ```
 
+## disable-user-mfa
+
+Kind: Write, destructive.
+
+Requires --yes, --user-id, and --method google. Only Google factor administration is supported; enable requires an existing verified factor, even for a no-op. Factor enrolment and possession verification stay external: this command accepts no password, seed, code, or secret file. Refuses self (SelfChange), root or unknown callers and protected users (PrivilegedChange), including direct and group IAM write rights. An unproven IAM origin, mismatched ID, unknown factor state, or unverified enable fails closed. Guard reads require permission and run before a no-op; read-only refuses before any request. Checks and writes are not atomic. After guards, matching state returns Changed=false without a mutation. Otherwise sends at most one bodyless POST and makes one logical confirmation read, without replay, rollback, sign-in, profile edits, or cache repair. Success prints Method, nullable Enabled, and Changed. Changed means a 204 was observed. NotSettled means acceptance was observed but response handling or confirmation failed; RequestFailed covers an uncertain send. Both outcomes exit 1 ahead of nested 401/404 errors and print no partial object. Inspect get-user and coordinate with the user and other administrators before deliberately repeating a change. Disabling MFA creates takeover risk; enabling a factor the user cannot access creates lockout risk. Account-wide MFA effects and session or token revocation remain unknown. See [IAM](IAM#google-mfa).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--user-id` | `string` | yes |
+| `--method` | `string` | yes |
+
+```sh
+vngcloud iam disable-user-mfa --user-id <user-id> --method google --yes
+```
+
+## enable-user-mfa
+
+Kind: Write, destructive.
+
+Requires --yes, --user-id, and --method google. Only Google factor administration is supported; enable requires an existing verified factor, even for a no-op. Factor enrolment and possession verification stay external: this command accepts no password, seed, code, or secret file. Refuses self (SelfChange), root or unknown callers and protected users (PrivilegedChange), including direct and group IAM write rights. An unproven IAM origin, mismatched ID, unknown factor state, or unverified enable fails closed. Guard reads require permission and run before a no-op; read-only refuses before any request. Checks and writes are not atomic. After guards, matching state returns Changed=false without a mutation. Otherwise sends at most one bodyless POST and makes one logical confirmation read, without replay, rollback, sign-in, profile edits, or cache repair. Success prints Method, nullable Enabled, and Changed. Changed means a 204 was observed. NotSettled means acceptance was observed but response handling or confirmation failed; RequestFailed covers an uncertain send. Both outcomes exit 1 ahead of nested 401/404 errors and print no partial object. Inspect get-user and coordinate with the user and other administrators before deliberately repeating a change. Disabling MFA creates takeover risk; enabling a factor the user cannot access creates lockout risk. Account-wide MFA effects and session or token revocation remain unknown. See [IAM](IAM#google-mfa).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--user-id` | `string` | yes |
+| `--method` | `string` | yes |
+
+```sh
+vngcloud iam enable-user-mfa --user-id <user-id> --method google --yes
+```
+
 ## get-caller-identity
 
 Kind: Read.
@@ -243,12 +304,28 @@ vngcloud iam get-policy --policy-id <policy-id> --query Policy
 
 Kind: Read.
 
+Use list-service-account-policies --service-account-id <id> to see attached policies.
+
 | Flag | Type | Required |
 |-|-|-|
 | `--service-account-id` | `string` | yes |
 
 ```sh
 vngcloud iam get-service-account --service-account-id <service-account-id> --query ServiceAccount
+```
+
+## get-user
+
+Kind: Read.
+
+Returns nullable MFA factor state under User.MFA, with Email and GoogleAuthenticator factors and nullable Verified and Enabled booleans. Missing or null means unknown, not false. Contact details and factor secrets are omitted. See [IAM](IAM#google-mfa). Use list-user-policies --user-id <id> and list-user-groups --user-id <id> to see attached policies and group memberships.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--user-id` | `string` | yes |
+
+```sh
+vngcloud iam get-user --user-id <user-id> --query User
 ```
 
 ## list-actions
@@ -329,6 +406,8 @@ vngcloud iam list-service-account-policies --service-account-id <service-account
 
 Kind: Read.
 
+Use list-service-account-policies --service-account-id <id> to see attached policies.
+
 | Flag | Type | Required |
 |-|-|-|
 | `--name` | `string` |  |
@@ -369,10 +448,13 @@ vngcloud iam list-user-policies --user-id <user-id>
 
 Kind: Read.
 
+--name adds the server's observed case-insensitive substring filter; compare exact usernames and IDs before reconciliation. A name match proves current state only, never ownership of a create or its password. Paging remains one zero-based page, with default size 10000. Use list-user-policies --user-id <id> and list-user-groups --user-id <id> to see attached policies and group memberships.
+
 | Flag | Type | Required |
 |-|-|-|
 | `--page` | `int` |  |
 | `--size` | `int` |  |
+| `--name` | `string` |  |
 
 ```sh
 vngcloud iam list-users
@@ -408,6 +490,23 @@ Refuses, before any request, with error code SelfChange when the service account
 
 ```sh
 vngcloud iam reset-service-account-secret --service-account-id <service-account-id> --secret-file <secret-file> --yes
+```
+
+## reset-user-password
+
+Kind: Write, destructive.
+
+Requires --yes, --user-id, and exactly one of --password-file <path> (or - for stdin) and --secret-file <new-path>. Password cannot be supplied through argv or JSON. --password-length applies only to generation: 8 to 50, default 32, with uppercase, lowercase, digits, and @. Uses create-user's private regular-file and bounded stdin rules, including the 30-second deadline and refusal to share stdin with file:// JSON. Read-only refuses before password input. Refuses self (SelfChange), root or unknown callers and protected users (PrivilegedChange), and unproven IAM origin or mismatched target IDs (RequestFailed). Protection includes direct and group IAM write rights. Guard reads require permission and fail closed; checks and writes are not atomic. Sends at most one POST, with no confirmation, automatic sign-in, rollback, or cleanup. Accepted reset has no undo; treat the old password as unusable after acceptance and potentially unusable after an uncertain send. Session and token revocation remain unknown. Generated passwords are saved exclusively at mode 0600, including accepted response failures (NotSettled) and uncertain sends (RequestFailed). Both outcomes exit 1 before nested 401/404 errors. Generated success prints redacted Password and the saved SecretFile; supplied mode prints neither. Errors print no partial object and report whether the password was saved. SecretFileFailed retains outcome identity, sends no further request, and names manual reset-user-password --user-id <user-id> --secret-file <fresh-private-path> --yes recovery. Coordinate a deliberate new reset with the user and other administrators. Removal failure warns that a partial password file may remain. Use a trusted private directory; process termination before persistence can lose the generated password. See [IAM](IAM#reset-user-password).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--user-id` | `string` | yes |
+| `--password-length` | `int` |  |
+| `--password-file` | `string` |  |
+| `--secret-file` | `string` |  |
+
+```sh
+vngcloud iam reset-user-password --user-id <user-id> --secret-file <private-directory>/password --yes
 ```
 
 ## update-group

@@ -33,6 +33,10 @@ rename; the module keeps the `vngcloud` name.
   them.
 - [Monitor Alerts](Monitor-Alerts): notification channels, log projects,
   and alarms.
+- [Monitor Quotas](Monitor-Quotas): check alarm state, transition history,
+  quota reads, status, notification orders, and auto-renew.
+- [Monitor Synthetic Quota](Monitor-Synthetic-Quota): free create,
+  recovery, renewal, unattended ensure, CI outcomes, and deletion effects.
 - [Monitor Log Alarms](Monitor-Log-Alarms): creating, updating, and
   deleting log alarms.
 - [Storage](Storage): vStorage regions, projects, buckets, S3 keys, and

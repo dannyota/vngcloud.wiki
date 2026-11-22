@@ -18,6 +18,8 @@
 - [Load Balancer](LoadBalancer)
 - [Monitor](Monitor)
 - [Monitor Alerts](Monitor-Alerts)
+- [Monitor Quotas](Monitor-Quotas)
+- [Monitor Synthetic Quota](Monitor-Synthetic-Quota)
 - [Monitor Log Alarms](Monitor-Log-Alarms)
 - [Network](Network)
 - [Network Route Tables](Network-RouteTables)

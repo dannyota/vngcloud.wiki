@@ -13,7 +13,12 @@ check's `Notifications` names, by channel ID, which
 transition; a check created with no `Notifications` set alerts nobody.
 
 See [Monitor Alerts](Monitor-Alerts) for notification
-channels, log projects, and alarms.
+channels, log projects, and alarms. See
+[Monitor Quotas](Monitor-Quotas) for check alarm state, transition history,
+usage, synthetic catalogs, nullable channel limits, and quota status snapshots.
+See [Monitor Synthetic Quota](Monitor-Synthetic-Quota) for free create,
+recovery, renewal, unattended ensure, CI outcomes, and
+[Synthetic deletion effects](Monitor-Synthetic-Quota#delete).
 
 ## Setup
 

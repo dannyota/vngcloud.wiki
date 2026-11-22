@@ -99,6 +99,41 @@ Orders nothing above --max-price, default 0: a bare create-log-project --name <n
 vngcloud monitor create-log-project --name <name>
 ```
 
+## create-notification-quota
+
+Kind: Write.
+
+Orders one month of Email or SMS capacity with pay: true. Consent is finite nonnegative --max-price, default 0, without --yes. For Email, an omitted --package-id selects the unique zero-price package, emailfree (20 emails a month). MaxPrice is a local guard on the higher list/quote price, not a server cap. Email quotes are inferred pre-VAT; SMS VAT treatment is unverified; actual debit can exceed estimates. A positive budget prints a stderr warning. Read-only refuses before requests. --no-wait returns an unconfirmed Output with Quota nil. An uncertain result prints partial Output even with an error, ignoring --query. Serialize writes across processes per account/kind; reconcile with read-only quota reads and console billing. A stale 404 never authorizes a retry. Monthly action accounting is unknown. SMS orders need a listed package and sufficient --max-price. Notification renewal is unavailable. See Monitor Quotas.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--kind` | `string` | yes |
+| `--package-id` | `string` |  |
+| `--max-price` | `float64` |  |
+| `--no-wait` | `bool` |  |
+
+```sh
+vngcloud monitor quote-create-notification-quota --kind Email
+```
+
+## create-synthetic-quota
+
+Kind: Write.
+
+Requires --class-id, --package-id, --quantity, and explicit --max-price consent including zero. Only free Basic, one location, 10 API tests, and an absent quota are supported. Uses class unit price times quantity, never v1 prices. Sends one month with pay: true and buyWith {} once. MaxPrice is a local guard, not a server cap. Paid classes refuse. Every return prints Sent, Stage, Error, Quota, Created, OrderID, PaymentPending, SentAt. Only matching ACTIVE quota/detail read-back with StartTime at or after SentAt confirms. Clock skew can prevent confirmation; a concurrent matching create can satisfy it without order identity proof. --no-wait leaves an open unconfirmed attempt. --query refuses. Serialize writes and retain a durable pending marker; use read-only reconciliation after uncertainty. No raw create success body was retained. See [free Synthetic create](Monitor-Synthetic-Quota#free-synthetic-create).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--class-id` | `string` | yes |
+| `--package-id` | `string` | yes |
+| `--quantity` | `int` | yes |
+| `--max-price` | `float64` |  |
+| `--no-wait` | `bool` |  |
+
+```sh
+vngcloud monitor list-synthetic-packages
+```
+
 ## delete-channel
 
 Kind: Write, destructive.
@@ -155,6 +190,54 @@ Unverified live: the delete and purge responses' own shape and status have never
 vngcloud monitor delete-log-project --log-project-id <log-project-id> --yes
 ```
 
+## delete-notification-quota
+
+Kind: Write, destructive.
+
+Deletes an ACTIVE Email or SMS quota with auto-renew and POC off. Requires --yes; read-only refuses before requests. --expected-quota-id binds the intended snapshot, but the kind-wide server request has no conditional identity guard. Deleted quotas cannot be recovered by these commands. Purge remains unavailable. Partial output includes Stage on uncertain errors. Reconcile with reads and console billing; never retry automatically. See Monitor Quotas.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--kind` | `string` | yes |
+| `Purge` (via `--cli-input-json` only) | `bool` |  |
+| `--expected-quota-id` | `string` |  |
+
+```sh
+vngcloud monitor get-notification-quota --kind SMS
+```
+
+## delete-synthetic-quota
+
+Kind: Write, destructive.
+
+Deleting this quota permanently deletes every synthetic check. Requires --yes and --expected-quota-id. Only ACTIVE unexpired quotas with POC and auto-renew off are supported. Purge and --query refuse. Read-only refuses before requests. Every return prints Quota, Stage, Purged false, and Effect, including preflight errors. Sends the ID-less DELETE once and confirms only exact quota-route absence within 60 seconds. The target snapshot cannot prove which resource the server deleted; a replacement race remains. NotSettled retains the attempt. Never recreate checks or quota automatically; use read-only reconciliation. See [Synthetic deletion](Monitor-Synthetic-Quota#delete).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--purge` | `bool` |  |
+| `--expected-quota-id` | `string` | yes |
+
+```sh
+vngcloud monitor list-synthetic-packages
+```
+
+## ensure-synthetic-quota
+
+Kind: Write.
+
+Selects renewal for ACTIVE future expiry or recovery for expired IN-TRASH from one fresh quota/detail read. Only the free Basic package with POC and auto-renew off is supported. Never creates, deletes, or switches actions on failure. --expected-quota-id is optional and checked before skips. --max-days-left defaults to 7, including omitted JSON; explicit zero permits early renewal and its visible 409. Explicit --max-price or JSON MaxPrice is required, including zero. pay: true may debit the balance; MaxPrice is a local guard. Read-only refuses before requests. No prompt or --yes; --query is refused. Sends once and shares renewal/recovery's lock and ledger. Every result includes Sent, Stage, Error, Action (none, renew, recover), PreviousEndTime, Quota, Renewed, Recovered, OrderID, PaymentPending. Only read-back confirms the selected action. --no-wait leaves an unconfirmed attempt. A renew-only identity gets Forbidden (exit 1) with Action recover on expired trash. Serialize jobs, persist a durable pending marker, and reconcile missing or unconfirmed output with reads before further writes. See [Monitor Synthetic Quota](Monitor-Synthetic-Quota#synthetic-ensure).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--expected-quota-id` | `string` |  |
+| `--max-price` | `float64` |  |
+| `--max-days-left` | `int` |  |
+| `--no-wait` | `bool` |  |
+
+```sh
+vngcloud monitor ensure-synthetic-quota --max-days-left 7 --max-price 0 --output json
+```
+
 ## get-alarm
 
 Kind: Read.
@@ -197,6 +280,20 @@ Kind: Read.
 vngcloud monitor get-check --check-id <check-id> --query Check
 ```
 
+## get-check-alarm
+
+Kind: Read.
+
+Reads the current alarm state and its location states through the check's HistoryAlarmID. An empty alarm reference is NotFound (exit 4). An unknown definition can return server error 500 (exit 1), rather than NotFound. Status on a check is its ENABLED/DISABLED run state; MonitorStatus is its alarm state.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--check-id` | `string` | yes |
+
+```sh
+vngcloud monitor get-check-alarm --check-id <check-id> --query Alarm
+```
+
 ## get-log-project
 
 Kind: Read.
@@ -207,6 +304,70 @@ Kind: Read.
 
 ```sh
 vngcloud monitor get-log-project --log-project-id <log-project-id> --query LogProject
+```
+
+## get-notification-quota
+
+Kind: Read.
+
+--kind accepts Email or SMS, case insensitively. Reads quota identity, status, expiry, and AutoRenew. Table/text timestamps show UTC. A missing quota is NotFound (exit 4).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--kind` | `string` | yes |
+
+```sh
+vngcloud monitor get-notification-quota --kind Email --query Quota
+```
+
+## get-notification-quota-usage
+
+Kind: Read.
+
+--kind accepts Email, case insensitively. Reads message consumption and descriptions. A missing quota is NotFound (exit 4). SMS refuses locally before requests.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--kind` | `string` | yes |
+
+```sh
+vngcloud monitor get-notification-quota-usage --kind Email --query Usage
+```
+
+## get-quota-usage
+
+Kind: Read.
+
+Reads composite usage and freeEmailQuota/freeSmsQuota. UnmodeledKinds names nonempty usage arrays whose item shapes are unknown; they contribute no invented totals. Alert emails consume Email quota usage, while the synthetic email counter can stay zero. Allowances depend on the account and package. See Monitor Quotas.
+
+No fields.
+
+```sh
+vngcloud monitor get-quota-usage --query Usage
+```
+
+## get-synthetic-quota
+
+Kind: Read.
+
+Reads quota identity, status, expiry, AutoRenew, and package detail. Table/text timestamps show UTC and absent prices show unknown; JSON preserves SDK values. ChannelLimits preserves null versus explicit zero; legacy integer limits collapse null to zero. Synthetic quota expiry stops checks. A missing quota is NotFound; check monitor quota-status --kind synthetic and use monitor create-synthetic-quota for a free quota. Auto-renew enable sends once; the free quota returns BadRequest (400, exit 1). Disable remains unavailable. Guarded free create, recovery, renewal, and destructive delete are available. See [Monitor Synthetic Quota](Monitor-Synthetic-Quota).
+
+No fields.
+
+```sh
+vngcloud monitor get-synthetic-quota
+```
+
+## get-synthetic-quota-usage
+
+Kind: Read.
+
+Reads synthetic usage counters and their descriptions. Alert emails consume the Email quota, rather than the synthetic email counter. See Monitor Quotas.
+
+No fields.
+
+```sh
+vngcloud monitor get-synthetic-quota-usage --query Usage
 ```
 
 ## list-alarms
@@ -254,6 +415,23 @@ Redacts every header value and every Address except an Email, SMS, or Telegram c
 vngcloud monitor list-channels
 ```
 
+## list-check-alarm-history
+
+Kind: Read.
+
+--start and --end are RFC 3339 strings. End defaults to now and Start to 24 hours before End. Invalid, empty, or reversed ranges at millisecond precision exit 2 before requests. --location-id selects one probe location. Items contains only returned transitions: paging and truncation are unknown, and no state at the window start is supplied. Empty Items proves neither that no transition occurred nor that an alarm exists. Use get-check-alarm for current state.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--check-id` | `string` | yes |
+| `--start` | `string` |  |
+| `--end` | `string` |  |
+| `--location-id` | `string` |  |
+
+```sh
+vngcloud monitor list-check-alarm-history --check-id <check-id>
+```
+
 ## list-checks
 
 Kind: Read.
@@ -299,6 +477,32 @@ Kind: Read.
 vngcloud monitor list-log-projects
 ```
 
+## list-notification-packages
+
+Kind: Read.
+
+--kind accepts Email or SMS, case insensitively. Prices are in VND; absent prices print unknown in table/text and null in JSON. A zero-price package is not an automatic allowance. Email and SMS quota reads, quotes, and orders are available; SMS usage refuses locally.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--kind` | `string` | yes |
+
+```sh
+vngcloud monitor list-notification-packages --kind Email
+```
+
+## list-synthetic-packages
+
+Kind: Read.
+
+Lists class options, class unit packages, and v1 packages separately, with their own identifiers. Class Packages shows unit API, location, tier, and monthly unit price. Options join only by exact package ID within the class. There is no evidenced join: class option prices stay unknown even when v1 free10 costs 0 VND. Disabled classes stay visible. Only the evidenced Basic option has auto-renew eligibility no; v1 eligibility stays unknown. Settings periods are shown separately; known free periods are capped by the free maximum. Read-only settings allow this read.
+
+No fields.
+
+```sh
+vngcloud monitor list-synthetic-packages
+```
+
 ## pause-check
 
 Kind: Write.
@@ -309,6 +513,20 @@ Kind: Write.
 
 ```sh
 vngcloud monitor pause-check --check-id <check-id>
+```
+
+## quota-status
+
+Kind: Read.
+
+--kind optionally selects synthetic, email, or sms, case insensitively; omitted means all three. Returns a sequential snapshot with one UTC AsOf, not permission to write. Synthetic uses only quota/detail reads, with detail price and class and an unknown package name. Notification price is the current list price, not a historical billed price. Missing quotas produce none rows and exit 0. Failed rows print partial output, ignore --query, and exit 1 as QuotaStatusIncomplete. Null means unknown; false and zero remain distinct. RenewWindowOpen describes only the evidenced free Synthetic timing window. NextSafeCommand suggests renewal inside the free window or recovery for expired free trash, only with POC and auto-renew off; otherwise it suggests reads. Suggested writes require explicit guards from a fresh read. Table/text time left uses days, hours and minutes; rows without errors have a blank Error cell. Read-only settings allow this read.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--kind` | `string` |  |
+
+```sh
+vngcloud monitor quota-status --kind synthetic
 ```
 
 ## quote-create-log-project
@@ -331,6 +549,91 @@ Ignores MaxPrice and NoWait even when an inline --cli-input-json value sets them
 vngcloud monitor quote-create-log-project --name <name>
 ```
 
+## quote-create-notification-quota
+
+Kind: Read.
+
+Estimates one month of Email or SMS capacity without ordering. An omitted --package-id selects the unique zero-price package. Refuses an existing quota. Ignores MaxPrice and NoWait supplied through JSON; their flags are hidden. Prices are in VND; Email pre-VAT treatment is inferred and SMS VAT treatment is unverified. GuardPrice is the higher of list and quote prices. A quote never authorizes a purchase.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--kind` | `string` | yes |
+| `--package-id` | `string` |  |
+| `MaxPrice` (via `--cli-input-json` only) | `float64` |  |
+| `NoWait` (via `--cli-input-json` only) | `bool` |  |
+
+```sh
+vngcloud monitor quote-create-notification-quota --kind Email
+```
+
+## quote-create-synthetic-quota
+
+Kind: Read.
+
+Requires --class-id, --package-id, and --quantity. Estimates the selected free Basic package for one month after exact quota absence and class/package eligibility checks. Ignores MaxPrice and NoWait; their flags are hidden. Uses class unit prices, never v1 prices. Paid classes refuse. Read-only permits this quote; it never sends an order. See [free Synthetic create](Monitor-Synthetic-Quota#free-synthetic-create).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--class-id` | `string` | yes |
+| `--package-id` | `string` | yes |
+| `--quantity` | `int` | yes |
+| `MaxPrice` (via `--cli-input-json` only) | `float64` |  |
+| `NoWait` (via `--cli-input-json` only) | `bool` |  |
+
+```sh
+vngcloud monitor list-synthetic-packages
+```
+
+## quote-renew-synthetic-quota
+
+Kind: Read.
+
+Estimates one frozen month from the ACTIVE quota and identity-checked detail. Requires RFC 3339 ExpectedEndTime. Ignores MaxPrice, MaxDaysLeft, and NoWait; their flags are hidden. A quote never authorizes a write. See [Monitor Synthetic Quota](Monitor-Synthetic-Quota#synthetic-recovery-and-renewal).
+
+| Flag | Type | Required |
+|-|-|-|
+| `--expected-end-time` | `string` | yes |
+| `MaxPrice` (via `--cli-input-json` only) | `float64` |  |
+| `MaxDaysLeft` (via `--cli-input-json` only) | `int` |  |
+| `NoWait` (via `--cli-input-json` only) | `bool` |  |
+
+```sh
+vngcloud monitor get-synthetic-quota
+```
+
+## recover-synthetic-quota
+
+Kind: Write.
+
+Requires an explicit identity guard and MaxPrice consent through flags or JSON, including zero. Only the evidenced free Basic package is supported, with POC and auto-renew off. Detail supplies the list price. Sends pay: true once without retries or auth resends; MaxPrice is a local guard, not a server cap. Read-only refuses before requests. No --yes or prompt. --query is refused. Every outcome prints Sent, Stage, Error, PreviousEndTime, Quota, OrderID, PaymentPending and the operation's confirmation boolean. Only same-ID/package ACTIVE read-back with a later expiry confirms. --no-wait leaves an open unconfirmed attempt. Uncertainty is NotSettled, exit 1, even over auth or NotFound. Serialize per account/kind and retain a durable pending marker. Reconcile with reads and console billing, never blind retries. See [Monitor Synthetic Quota](Monitor-Synthetic-Quota#unattended-ci) for the outcome and exit table. --expected-quota-id is required. Recovery requires expired IN-TRASH and starts a new term at recovery time.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--expected-quota-id` | `string` | yes |
+| `--max-price` | `float64` |  |
+| `--no-wait` | `bool` |  |
+
+```sh
+vngcloud monitor get-synthetic-quota
+```
+
+## renew-synthetic-quota
+
+Kind: Write.
+
+Requires an explicit identity guard and MaxPrice consent through flags or JSON, including zero. Only the evidenced free Basic package is supported, with POC and auto-renew off. Detail supplies the list price. Sends pay: true once without retries or auth resends; MaxPrice is a local guard, not a server cap. Read-only refuses before requests. No --yes or prompt. --query is refused. Every outcome prints Sent, Stage, Error, PreviousEndTime, Quota, OrderID, PaymentPending and the operation's confirmation boolean. Only same-ID/package ACTIVE read-back with a later expiry confirms. --no-wait leaves an open unconfirmed attempt. Uncertainty is NotSettled, exit 1, even over auth or NotFound. Serialize per account/kind and retain a durable pending marker. Reconcile with reads and console billing, never blind retries. See [Monitor Synthetic Quota](Monitor-Synthetic-Quota#unattended-ci) for the outcome and exit table. --expected-end-time is required as RFC 3339. ACTIVE future expiry is required. --max-days-left 7 avoids the visible early 409 Conflict.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--expected-end-time` | `string` | yes |
+| `--max-price` | `float64` |  |
+| `--max-days-left` | `int` |  |
+| `--no-wait` | `bool` |  |
+
+```sh
+vngcloud monitor get-synthetic-quota
+```
+
 ## resume-check
 
 Kind: Write.
@@ -347,7 +650,7 @@ vngcloud monitor resume-check --check-id <check-id>
 
 Kind: Write.
 
-Refuses Type Webhook before any request; Webhook needs no OTP. Refuses a literal --address, or an inline --cli-input-json value that sets Address, for Type Slack, since a Slack address is a webhook URL that can carry a secret; refuses an inline --cli-input-json value that sets Headers for every Type. Prints Ref and ExpiresAt: give Ref to create-channel or update-channel as --otp-ref, with the code read from the address as --otp, before the OTP expires. Never retried after an ambiguous failure, since a retry could message the address a second time. SMS and Email beyond the free 20 each spend a paid package, and sending this OTP counts toward it.
+Refuses Type Webhook before any request; Webhook needs no OTP. Refuses a literal --address, or an inline --cli-input-json value that sets Address, for Type Slack, since a Slack address is a webhook URL that can carry a secret; refuses an inline --cli-input-json value that sets Headers for every Type. Prints Ref and ExpiresAt: give Ref to create-channel or update-channel as --otp-ref, with the code read from the address as --otp, before the OTP expires. Never retried after an ambiguous failure, since a retry could message the address a second time. Email and SMS allowances depend on the account and package; an available zero-price package advertises 20 messages but does not grant them automatically. OTP quota accounting is unverified. See Monitor Quotas.
 
 | Flag | Type | Required |
 |-|-|-|
@@ -357,6 +660,39 @@ Refuses Type Webhook before any request; Webhook needs no OTP. Refuses a literal
 
 ```sh
 vngcloud monitor send-channel-otp --type Email --address <address>
+```
+
+## set-notification-quota-auto-renew
+
+Kind: Write.
+
+Disables Email or SMS auto-renew with explicit --enabled=false. Enable refuses before requests (exit 2). --expected-quota-id binds the intended snapshot. Read-only refuses before requests. No --yes is required. Disable needs no quote. Partial output includes Stage on uncertain errors; reconcile with reads, never retry automatically.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--kind` | `string` | yes |
+| `--enabled` | `*bool` | yes |
+| `--max-price` | `float64` |  |
+| `--expected-quota-id` | `string` |  |
+
+```sh
+vngcloud monitor get-notification-quota --kind SMS
+```
+
+## set-synthetic-quota-auto-renew
+
+Kind: Write.
+
+Requires explicit --enabled=true; disable refuses before requests. Quotes and guards enable, then sends once. The free quota returns visible BadRequest (400, exit 1). A warning precedes the call for free or POC quotas. --expected-quota-id binds the intended snapshot. Read-only refuses before requests. Partial output includes Stage on uncertain errors.
+
+| Flag | Type | Required |
+|-|-|-|
+| `--enabled` | `*bool` | yes |
+| `--max-price` | `float64` |  |
+| `--expected-quota-id` | `string` |  |
+
+```sh
+vngcloud monitor get-synthetic-quota
 ```
 
 ## update-channel

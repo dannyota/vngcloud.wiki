@@ -4,53 +4,31 @@
 and `danny.vn/vngcloud/pricing`. They are not clients on the root client from
 [Services](Services); each has its own `New(cfg)`.
 
-Budget, cost, balance, and price amounts are VND. Resource `Cost` has no
+Budget, cost, balance, history, and price amounts are VND. Resource `Cost` has no
 established meaning or currency.
 
-Budget, cost, and balance calls (the `billing` package) are per account: they
+Budget, cost, balance, and history calls are per account: they
 send no project ID and ignore the region in `Config`. Price quotes (the
 `pricing` package) use the region, because they call a regional gateway. A
 `Config` always needs a region, since the rest of the SDK needs one.
 
 ## Setup
 
+Use the standard `context` and `log` packages, plus `danny.vn/vngcloud`,
+`danny.vn/vngcloud/billing`, and `danny.vn/vngcloud/pricing`:
+
 ```go
-package main
-
-import (
-	"context"
-	"log"
-
-	"danny.vn/vngcloud"
-	"danny.vn/vngcloud/billing"
-	"danny.vn/vngcloud/pricing"
+ctx := context.Background()
+cfg, err := vngcloud.NewConfig(
+    vngcloud.WithRegion("hcm-3"),
+    vngcloud.WithIAMUser(&vngcloud.IAMUserAuth{
+        RootEmail: "<root-email>", Username: "<iam-username>",
+        Password: "<password>",
+    }),
 )
-
-func main() {
-	ctx := context.Background()
-
-	cfg, err := vngcloud.NewConfig(
-		vngcloud.WithRegion("hcm-3"),
-		vngcloud.WithIAMUser(&vngcloud.IAMUserAuth{
-			RootEmail: "<root-email>",
-			Username:  "<iam-username>",
-			Password:  "<password>",
-		}),
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	client := billing.New(cfg)
-	priceClient := pricing.New(cfg)
-	_ = ctx
-	_ = client
-	_ = priceClient
-}
+if err != nil { log.Fatal(err) }
+client, priceClient := billing.New(cfg), pricing.New(cfg)
 ```
-
-The rest of this page assumes `cfg` and `ctx` from this setup, plus
-`client := billing.New(cfg)`.
 
 ## Budgets
 
@@ -69,9 +47,7 @@ created, err := client.CreateBudget(ctx, &billing.CreateBudgetInput{
 	Type:        billing.TypeActual,
 	LimitAmount: 5_000_000,
 })
-if err != nil {
-	log.Fatal(err)
-}
+if err != nil { log.Fatal(err) }
 
 if _, err := client.UpdateBudget(ctx, &billing.UpdateBudgetInput{
 	BudgetUUID: created.Budget.UUID,
@@ -101,9 +77,7 @@ threshold, err := client.CreateBudgetThreshold(ctx, &billing.CreateBudgetThresho
 	ThresholdType:       billing.TypeActual,
 	ThresholdPercentage: 80,
 })
-if err != nil {
-	log.Fatal(err)
-}
+if err != nil { log.Fatal(err) }
 
 if _, err := client.UpdateBudgetThreshold(ctx, &billing.UpdateBudgetThresholdInput{
 	BudgetUUID:    created.Budget.UUID,
@@ -130,18 +104,39 @@ if _, err := client.DeleteBudget(ctx, &billing.DeleteBudgetInput{
 
 ## Cost and balances
 
-`GetCostOverview`, `ListCostResources`, and `ListBudgetAlerts` decode the
-console's own field names, but no live capture has yet shown a response
-with real cost or alert data for these three. Until one does, treat a field
-that reads as zero as unconfirmed rather than as a true zero.
+`GetCostOverview` returns `Summary.Breakdown` entries with `Key`, `Cost`,
+and `Percent`. `Cost` reads the API's `value` amount in VND; zero is a valid
+amount. `GroupedSeries` holds each group's `Key`, `Color`, and `Points`.
+Each point has `Date` (the API's bucket label `x`, kept unchanged) and
+`Cost` (the numeric `y` amount). Groups retain their own point counts and
+order; the SDK does not fill gaps or combine groups.
+
+`Series []CostSeries` remains available for legacy flat `date`/`cost`
+responses. Captured grouped responses populate `GroupedSeries` and leave
+`Series` nil. Existing Go fields and types remain available. Consumers of
+the live trend data should read `GroupedSeries`; in the CLI:
+
+```sh
+vngcloud billing get-cost-overview --start-date 2026-11-01 \
+  --end-date 2026-11-09 --group-by product --interval daily \
+  --query GroupedSeries
+```
+
+Daily, weekly, and monthly requests with product or resource-type grouping
+return the same grouped shape. For the tested month-long range, hourly
+requests and resource-ID grouping returned HTTP 400 from the API. The exact
+refusal reasons and shorter-range behavior remain unverified. The SDK sends
+these options unchanged and returns the API error. The console's `table`
+block remains outside the SDK output.
+
+Populated `ListBudgetAlerts` data remain unverified; treat a zero alert field
+as unconfirmed.
 
 `GetCurrentPeriodCost` reports the account's current billing period:
 
 ```go
 period, err := client.GetCurrentPeriodCost(ctx, nil)
-if err != nil {
-	log.Fatal(err)
-}
+if err != nil { log.Fatal(err) }
 log.Printf("actual cost this period: %.0f", period.PeriodCost.ActualCost)
 ```
 
@@ -166,18 +161,73 @@ for page := 1; ; page++ {
 }
 ```
 
+Each `CostResource` item holds `ResourceID`, `ResourceName`, `ResourceType`,
+`Product`, `Cost`, `DailyAverage`, and `StartDate`. `Cost` is the resource's
+total cost over the requested range, in VND, as the API reports it through
+`totalCost`; the SDK does not use `cost` as a fallback. `DailyAverage` holds
+the reported `dailyAvg`, and `StartDate` holds the reported `startDate`
+string in `YYYY-MM-DD` format. The SDK omits `region` and the account's
+`userId`.
+
 `GetBalances` reads the account's cash and POC (pay-on-credit) balances.
 Each field is nil when the account has none of that kind:
 
 ```go
 balances, err := client.GetBalances(ctx, nil)
-if err != nil {
-	log.Fatal(err)
-}
+if err != nil { log.Fatal(err) }
 if balances.Balances.Cash != nil {
 	log.Printf("cash: %.0f", *balances.Balances.Cash)
 }
 ```
+
+Cost, balance, budget, threshold, and alert reads accept responses up to
+8 MiB. A larger 2xx response returns `InvalidResponse` with its HTTP
+status; a larger 4xx or 5xx response keeps its status-based error but is
+not retried and does not refresh the token.
+
+## Transaction and payment history
+
+`ListTransactions` and `ListPayments` are account reads verified with IAM
+users. Service-account access remains unverified. Both Inputs require
+`StartDate`; `EndDate` is optional. For example:
+
+```go
+transactions, err := client.ListTransactions(ctx, &billing.ListTransactionsInput{
+    StartDate: "2024-11-01", EndDate: "2024-11-30", All: true,
+})
+if err != nil { log.Fatal(err) }
+log.Println(len(transactions.Items))
+```
+
+```sh
+vngcloud billing list-transactions --start-date 2024-11-01 --all
+vngcloud billing list-payments --start-date 2024-11-01 \
+  --end-date 2024-11-30 --query 'Items[].Amount' --output text
+```
+
+Dates are inclusive `YYYY-MM-DD` in fixed UTC+07:00, a manager choice fitting
+observed filtering. The exact server zone and midnight behavior remain
+unproved. Empty end means today in that zone, resolved once per call; the
+wire end is the next calendar day. Timestamps keep their explicit offsets.
+`Page` is 1-based. `Size` defaults to 50 and is capped at 50. `All` starts at
+page 1 and rejects `Page > 1`. Outputs keep `Items` and paging metadata.
+
+Complete walks have a 100-page limit, at most 100 times the verified page
+size rows, 8 MiB per response, 32 MiB of decoded JSON values across pages,
+and two minutes including authentication and retries. Surrounding whitespace
+does not count toward the walk limit. Incomplete walks return
+`ErrHistoryIncomplete`, nil Output, and CLI `HistoryIncomplete`, exit 1.
+No error prints a report. A complete walk is not an atomic account snapshot;
+a narrower range may help but cannot guarantee success.
+
+JSON, text, and explicit queries can expose descriptions, references, IDs,
+times, and amounts. Default tables omit descriptions and references. These
+reads work with read-only profiles without prompts. Unknown transaction codes
+keep `TypeCode` and an empty `Type`; unknown payment values remain raw.
+Redaction covers verbatim reflection, not deliberate encoding.
+Values retain the API's monetary basis. Historical VAT normalization is
+unverified: wallet credits need not equal tax-inclusive cash paid. Payments
+may describe the same economic activity as wallet charges; do not add them.
 
 ## Prepaid resources
 
@@ -186,8 +236,8 @@ products. It takes no filters or pagination parameters and sends no region
 or project headers. `Items` contains resource rows; nullable counts and
 `Extra` preserve the server summaries and raw warning/alarm thresholds.
 Counts do not establish completeness. A row can outlive its resource. Two
-deleted vMonitor log projects remained listed as `active` in the observed account.
-Confirm that a resource exists with its product's own read.
+deleted vMonitor log projects remained listed as `active` in the observed
+account. Confirm that a resource exists with its product's own read.
 
 ```go
 resources, err := client.ListResources(ctx, nil)
@@ -226,9 +276,7 @@ changes nothing and places no order:
 quote, err := priceClient.GetQuote(ctx, &pricing.GetQuoteInput{
 	ResourceType: pricing.ResourceSnapshot,
 })
-if err != nil {
-	log.Fatal(err)
-}
+if err != nil { log.Fatal(err) }
 log.Printf("optimum price: %.0f", quote.OptimumPrice)
 ```
 
@@ -253,9 +301,7 @@ quote, err := computeClient.QuoteCreateServer(ctx, &compute.CreateServerInput{
 	ZoneID: "<zone-id>", FlavorID: "<flavor-id>", ImageID: "<image-id>",
 	RootDiskSize: 20, RootDiskTypeID: "<volume-type-id>",
 })
-if err != nil {
-	log.Fatal(err)
-}
+if err != nil { log.Fatal(err) }
 log.Printf("server would cost %.0f VND a month", quote.OptimumPrice)
 ```
 
@@ -290,9 +336,11 @@ write itself once it orders something, and neither sends user data.
 
 `computeClient.QuoteResizeServer` and `volumeClient.QuoteResizeVolume` price
 a flavor change or a grow the same way, from `compute.ResizeServerInput`
-and `volume.ResizeVolumeInput`. A resize quote is the new configuration's
-price for the rest of the current period, prorated to the minute, not the
-difference from the old one. `QuoteResizeVolume` reads the volume fresh
+and `volume.ResizeVolumeInput`. A resize `OptimumPrice` is a signed quoted
+adjustment in VND for the remaining period. A negative amount is an
+expected credit, not a confirmed refund. The exact gateway formula is
+unverified. JSON, table, and text retain the minus sign. `QuoteResizeVolume`
+reads the volume fresh
 on every call to learn its current size and type, independently of
 `ResizeVolume`'s own read, the same way `QuoteCreateLogProject` always
 rereads its own class list rather than sharing a read with its create.
@@ -305,12 +353,45 @@ already exists, rather than a create: it takes a
 server's own error unchanged, since the price guard checks input shape, not
 that the resource exists.
 
-A paid write refuses to order above its own `MaxPrice` (VND a month, default
-0), with an error wrapping `vngcloud.ErrPriceAboveMax`. The load balancer
-writes also refuse a create quote of 0 or less, or a resize quote of
-exactly 0 (a negative resize quote is a refund and passes), whatever
-`MaxPrice` is, with an error wrapping `vngcloud.ErrUnpriced`: nothing in
-vLB is free, so such a quote means the gateway could not price the input.
+`pricing.GetQuote` accepts a finite negative `optimumPrice` only for exact
+`Action: pricing.ActionResize`, for every resource type. Empty action sends
+`create`; create, unknown, whitespace, and case variants refuse negatives
+as `*vngcloud.APIError` with nil Output. Missing, null, malformed, NaN, and
+infinite prices also fail with nil Output. Either signed zero is a valid
+quote read. Each pricing response is limited to 1 MiB. Quote commands run
+in CLI read-only mode.
+
+`GetQuote` rejects a successful response that reflects any credential sent
+by the call, including earlier or refreshed tokens and JSON-escaped strings.
+The check also covers decoded numbers, including exponent notation and
+rounding, before returning a quote or formatting an invalid-price error.
+The check includes unknown fields and returns nil Output with
+`*vngcloud.APIError`. Routine SDK response captures are suppressed for quotes,
+including failed responses. A sent credential with numeric syntax, after
+trimming whitespace, fails with nil Output and `*vngcloud.APIError` with
+`Code: "InvalidResponse"` before any quote or price-bearing error is returned.
+Unknown raw fields such as `artifactPrices`,
+`originalCurrentPrice`, and `originalNewPrice` have no public model; keep
+authorized raw evidence separately from decoded SDK output. Missing or null
+`originalPrice`, `discountPrice`, and `discountPercent` retain their existing
+zero defaults, which do not prove that the API supplied those totals.
+Malformed JSON retains a sanitized `*json.SyntaxError` and its offset while
+withholding response text and captures.
+
+A paid write compares its quote with `MaxPrice` (default 0): monthly VND
+for creates, the quoted adjustment for resizes. An excess wraps
+`vngcloud.ErrPriceAboveMax`. `ResizeServer` and `ResizeLoadBalancer` accept
+a credit at every valid cap but refuse zero with `vngcloud.ErrUnpriced`.
+`ResizeVolume` refuses every nonpositive quote, naming the amount. Create
+quote reads refuse negatives; paid server, volume, and load balancer
+creates also refuse zero. `MonthlyPrice` retains its name and signed
+`float64` type; it holds the quote, not the final charge or refund.
+
+The API cannot enforce `MaxPrice` on the final charge. A concurrent
+resource, price, or discount change can turn a quoted credit into a charge
+even with `MaxPrice` 0. Never subtract expected credits from a run's spend
+or use them to fund another operation. After an uncertain server resize,
+read `GetServer` before considering another write; do not resend blindly.
 
 ```go
 if _, err := monitorClient.CreateLogProject(ctx, in); errors.Is(err, vngcloud.ErrPriceAboveMax) {
@@ -337,15 +418,10 @@ guarantee:
 | SSD volume | ~3,200 a GB |
 | Volume, 10 GB SSD | ~32,000 |
 
-Every paid create or resize in `compute` and `volume` refuses to send a
-write priced above its own `MaxPrice`, which defaults to 0: setting
-`MaxPrice` is the caller's explicit consent to pay up to that amount, the
-role the CLI's `--max-price` flag plays for the matching command. A quote
-of 0 is refused with `vngcloud.ErrUnpriced`: nothing in vServer is free, so
-the gateway could not price the input. A
-destructive write, such as deleting a server or a volume, needs no price
-consent, since it does not order anything; the CLI instead requires its
-`--yes` flag there, since a delete cannot be undone.
+Every paid create or resize in `compute` and `volume` follows the quote
+policy above. The CLI requires `--yes` for server resize because it
+restarts the server; a credit needs no `--max-price`. Deleting a server or
+volume also requires `--yes`, since a delete cannot be undone.
 
 If a server or volume is managed by OpenTofu or Terraform, a write made
 through the SDK drifts from that state; keep such a resource's writes in
