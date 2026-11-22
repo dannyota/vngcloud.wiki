@@ -30,6 +30,13 @@ Kind: Write.
 
 Needs --yes on every call: add-route changes routing for every server behind the table, and the CLI cannot tell cheaply whether that table is in use. Waits for the table to reach ACTIVE before sending; past that wait, error code ResourceBusy, nothing sent. Matches --destination-cidr as a parsed prefix, not by its exact text. Adding a route to --destination-cidr that is already there with the same --target is a no-op: Changed is false and nothing is sent. The same --destination-cidr with a different --target already there is refused with InvalidUsage, naming the current target; remove-route the old one first. Reads the table again right before sending and refuses with ResourceBusy, nothing sent, if its routes changed since that first read; a write that lands in the moment between this re-read and the send can still be overwritten. Without --no-wait, waits again after sending and confirms that a fresh read names exactly the routes just sent, which only catches a write that lands after this command's own send, not one from before it; a mismatch there is NotSettled.
 
+Sends one replacement PUT without retries, authentication replay, or redirects.
+An ambiguous send reconciles by reading and remains NotSettled; read the table
+before another write.
+
+All requests share one credential history. Responses suppress captures;
+outputs and errors are checked against every observed operation credential.
+
 | Flag | Type | Required |
 |-|-|-|
 | `--route-table-id` | `string` | yes |
@@ -335,6 +342,9 @@ Kind: Write, destructive.
 
 Refuses, before any request, with error code ResourceInUse when a network ACL in the subnet's own VPC still lists it; disassociate the subnet from that ACL first. Also refuses with error code InvalidInput if the subnet read names a VPC other than --vpc-id. After disassociating the subnet from a network ACL, wait about 30 seconds before deleting it, since this command cannot see the ACL's own busy window.
 
+ACL associations require explicit, nonempty, valid, unique subnet IDs.
+Null or invalid association elements cannot authorize subnet deletion.
+
 | Flag | Type | Required |
 |-|-|-|
 | `--vpc-id` | `string` | yes |
@@ -435,6 +445,9 @@ Kind: Read.
 
 Sets DefaultACL, VPCID, Rules, and SubnetIDs; list-network-acls leaves those at their zero value and sets NetworkID and SubnetID instead, which this command leaves empty.
 
+ACL associations require explicit, nonempty, valid, unique subnet IDs.
+Null or invalid association elements cannot authorize subnet deletion.
+
 | Flag | Type | Required |
 |-|-|-|
 | `--network-acl-id` | `string` | yes |
@@ -531,6 +544,13 @@ vngcloud network list-address-pairs-by-virtual-subnet --virtual-subnet-id <virtu
 ## list-all-security-group-rules
 
 Kind: Read.
+
+
+
+Walks every parent page, up to 50 pages and 500000 groups. Repeated IDs or
+pages, changing totals, and incomplete inventories return InvalidResponse
+without partial output. Rule collections must be explicit arrays with valid,
+unique rule IDs; missing or null arrays fail instead of implying empty.
 
 No fields.
 
@@ -830,6 +850,12 @@ vngcloud network list-subnets-by-vpc --vpc-id <vpc-id>
 
 Kind: Read.
 
+
+
+Discovery cannot choose a credential destination. Requests use the fixed
+regional gateway or the caller's explicit endpoint override; region matching
+uses exact identities.
+
 No fields.
 
 ```sh
@@ -950,6 +976,13 @@ vngcloud network remove-network-acl-rule --network-acl-id <network-acl-id> --dir
 Kind: Write.
 
 Needs --yes on every call: remove-route changes routing for every server behind the table, and the CLI cannot tell cheaply whether that table is in use. Waits for the table to reach ACTIVE before sending; past that wait, error code ResourceBusy, nothing sent. Matches --destination-cidr as a parsed prefix, not by its exact text. Removing a --destination-cidr the table does not have returns NotFound, nothing sent. A --destination-cidr matching more than one route by its parsed prefix is refused, nothing sent. Reads the table again right before sending and refuses with ResourceBusy, nothing sent, if its routes changed since that first read; a write that lands in the moment between this re-read and the send can still be overwritten. Without --no-wait, waits again after sending and confirms that a fresh read names exactly the routes just sent, which only catches a write that lands after this command's own send, not one from before it; a mismatch there is NotSettled.
+
+Sends one replacement PUT without retries, authentication replay, or redirects.
+An ambiguous send reconciles by reading and remains NotSettled; read the table
+before another write.
+
+All requests share one credential history. Responses suppress captures;
+outputs and errors are checked against every observed operation credential.
 
 | Flag | Type | Required |
 |-|-|-|
