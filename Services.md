@@ -148,6 +148,15 @@ partial data. Empty values do not prove that no IP is allocated. See
 [Public address](Compute-Servers#public-address) for derivation,
 credential protection, and strict-output/unkeyed-literal compatibility.
 
+`CreateServerInput.AttachFloatingIP` opts into public create. The quote and
+guard use the server price with one included, zero-price `FLOATING IP` line
+for monthly creates in `han-1` and `hcm-3`. Every other region uses the sum
+of server and Elastic IP quotes, with the IP charge labeled unconfirmed.
+The SDK sends `attachFloating:false` otherwise. The
+shared exposure sentinel is `compute.ErrOpenLogin` / `network.ErrOpenLogin`.
+See [Floating IP create](Compute-Servers#floating-ip-create) for guards,
+waits, verified inclusion terms, and console cleanup requirements.
+
 SSH key writes (`ImportSSHKey`, `CreateSSHKey`, `DeleteSSHKey`) and the
 `vngcloud.Secret` a create returns are on the [Compute](Compute) page.
 Server writes (`CreateServer`, `DeleteServer`, `StartServer`,
@@ -157,7 +166,7 @@ price guard are on [Compute Servers](Compute-Servers).
 `ListFlavorZones` filters the API's full flavor zone list to `Input.ZoneID`
 itself; leave it unset to list every flavor zone. `QuoteCreateServer` prices
 a server `compute.CreateServerInput` would create, without ordering it; see
-[Billing and Pricing](Billing-and-Pricing#quoting-a-paid-write).
+[Billing and Pricing](Price-Quotes#quoting-a-paid-write).
 
 ## Volume
 
@@ -191,7 +200,7 @@ selects which zone's default to read; without it, the API looks up the
 region's first zone, which can be disabled for the account.
 `QuoteCreateVolume` prices a volume `volume.CreateVolumeInput` would create,
 without ordering it; see
-[Billing and Pricing](Billing-and-Pricing#quoting-a-paid-write).
+[Billing and Pricing](Price-Quotes#quoting-a-paid-write).
 
 ## Network
 
@@ -275,7 +284,7 @@ lbClient.QuoteResizeLoadBalancer(ctx, in)   // *loadbalancer.ResizeLoadBalancerI
 `loadbalancer.CreateLoadBalancerInput`
 would create, and `QuoteResizeLoadBalancer` prices a package change
 `loadbalancer.ResizeLoadBalancerInput` describes, neither ordering anything;
-see [Billing and Pricing](Billing-and-Pricing#quoting-a-paid-write).
+see [Billing and Pricing](Price-Quotes#quoting-a-paid-write).
 Every path ID above, including one carried in a body such as `PackageID` or
 `SubnetID`, is checked before any request; a malformed one, `..` or `/` for
 example, returns `vngcloud.ErrInvalidInput`.

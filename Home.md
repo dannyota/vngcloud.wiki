@@ -18,6 +18,8 @@ rename; the module keeps the `vngcloud` name.
 - [Backup](Backup): Backup Center backends and policies in `hcm-3`.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
+- [Price Quotes](Price-Quotes): price quotes, vServer prices, and
+  discovery metadata.
 - [CDN](CDN): published GreenNode CDN IP ranges, vCDN certificate and API
   key reads, Web Accelerator reads and writes, and traffic analytics.
 - [Compute](Compute): vServer instances, images, and SSH keys, including

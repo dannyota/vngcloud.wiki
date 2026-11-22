@@ -9,6 +9,7 @@
 - [Services](Services)
 - [Backup](Backup)
 - [Billing and Pricing](Billing-and-Pricing)
+- [Price Quotes](Price-Quotes)
 - [CDN](CDN)
 - [Compute](Compute)
 - [Compute Servers](Compute-Servers)
