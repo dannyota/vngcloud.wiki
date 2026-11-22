@@ -26,6 +26,8 @@ rename; the module keeps the `vngcloud` name.
   importing and creating them.
 - [Container Registry](Container-Registry): repositories and users,
   including writes and secret handling.
+- [Database](Database): vDB catalogs and instances, and the guarded create
+  and delete of a private MySQL 8.0 instance.
 - [DNS](DNS): hosted zones and records, including writes and waits.
 - [IAM](IAM): service account writes, and their self-change and
   privileged-change guards.
@@ -84,8 +86,8 @@ rename; the module keeps the `vngcloud` name.
   [CLI: Compute](CLI-Compute), [CLI: IAM](CLI-IAM),
   [CLI: Network](CLI-Network), [CLI: DNS](CLI-DNS),
   [CLI: CDN](CLI-CDN), [CLI: Monitor](CLI-Monitor),
-  [CLI: Storage](CLI-Storage), [CLI: VKS](CLI-VKS), and
-  [CLI: Backup](CLI-Backup): every operation, its flags, and an example.
+  [CLI: Storage](CLI-Storage), [CLI: VKS](CLI-VKS),
+  [CLI: Database](CLI-Database), and [CLI: Backup](CLI-Backup): every operation, its flags, and an example.
 
 ## Source
 

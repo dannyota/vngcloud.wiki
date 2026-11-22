@@ -11,6 +11,7 @@
 - [CDN](CLI-CDN)
 - [Compute](CLI-Compute)
 - [ContainerRegistry](CLI-ContainerRegistry)
+- [Database](CLI-Database)
 - [DNS](CLI-DNS)
 - [GlobalLoadBalancer](CLI-GlobalLoadBalancer)
 - [IAM](CLI-IAM)
