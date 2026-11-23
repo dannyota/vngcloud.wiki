@@ -23,6 +23,7 @@
 - [Monitor Synthetic Quota](Monitor-Synthetic-Quota)
 - [Monitor Log Alarms](Monitor-Log-Alarms)
 - [Network](Network)
+- [Private endpoints](Network-Endpoints)
 - [Network Route Tables](Network-RouteTables)
 - [Network ACLs](Network-ACLs)
 - [Network DHCP Options](Network-DHCPOptions)

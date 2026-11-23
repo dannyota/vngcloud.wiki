@@ -8,8 +8,8 @@ Tables](Network-RouteTables), [Network ACLs](Network-ACLs),
 IPs](Network-VirtualIPs), including `ListNetworkPrices` price discovery.
 Servers, volumes, and floating IPs stay read-only here.
 
-See [Network NAT](Network-NAT) for Public NAT inventory.
-See [Network VPN](Network-VPN) for VPN inventory with sites and tunnels.
+See [Network NAT](Network-NAT), [Private endpoints](Network-Endpoints), and
+[Network VPN](Network-VPN) for those services.
 For S3 access, see [Storage Workload Access](Storage-Workload-Access).
 
 If a VPC, subnet, route table, ACL, or security group is managed by
