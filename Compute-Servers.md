@@ -140,7 +140,9 @@ ssh_authorized_keys:
   - <public-key>
 ```
 
-`ssh_authorized_keys` installs the key for the image's default user. The
+`ssh_authorized_keys` installs the key for the image's default user. In
+observed creates, key-only cloud-config was accepted and cloud-config with a
+shell `runcmd` got HTTP 403. The
 SDK base64-encodes the cloud-config and sends `userDataBase64Encoded: true`;
 pass plain text as `UserData`. The SDK sends no password fields; this does
 not establish that the guest disables password login.
