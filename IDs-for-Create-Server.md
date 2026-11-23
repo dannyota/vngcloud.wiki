@@ -108,8 +108,8 @@ vngcloud compute list-server-groups --query "Items[].[UUID,Name]"
 
 `--zone-id` on `list-flavors` and `list-volume-types` makes one request for
 the zone's flavor zones or volume type zones, then one per flavor zone or
-volume type zone. `--name` and `--iops` match exactly. A row's `ZoneID` is
-the API's own zone identifier, not the network zone name; tell rows apart by
-`FlavorZoneID` (flavors) or `VolumeTypeZoneID` (volume types). See
+volume type zone. `--name` and `--iops` match exactly. `--zone-id` already
+scopes the flavor results; `FlavorZoneID` distinguishes flavor zones. For
+volume types use `VolumeTypeZoneID`. See
 [CLI: Compute](CLI-Compute#list-flavors) and
 [CLI: Volume](CLI-Volume#list-volume-types).
