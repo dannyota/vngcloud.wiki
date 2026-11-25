@@ -207,8 +207,6 @@ vngcloud loadbalancer delete-pool --load-balancer-id <load-balancer-id> --pool-i
 
 Kind: Read.
 
-Unverified live: the test account has no certificate, so this output shape comes from GreenNode's official SDK, not a live capture.
-
 | Flag | Type | Required |
 |-|-|-|
 | `--certificate-id` | `string` | yes |
@@ -220,8 +218,6 @@ vngcloud loadbalancer get-certificate --certificate-id <certificate-id> --query 
 ## get-listener
 
 Kind: Read.
-
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
 
 | Flag | Type | Required |
 |-|-|-|
@@ -236,8 +232,6 @@ vngcloud loadbalancer get-listener --load-balancer-id <load-balancer-id> --liste
 
 Kind: Read.
 
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
-
 | Flag | Type | Required |
 |-|-|-|
 | `--load-balancer-id` | `string` | yes |
@@ -249,8 +243,6 @@ vngcloud loadbalancer get-load-balancer --load-balancer-id <load-balancer-id> --
 ## get-policy
 
 Kind: Read.
-
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
 
 | Flag | Type | Required |
 |-|-|-|
@@ -266,8 +258,6 @@ vngcloud loadbalancer get-policy --load-balancer-id <load-balancer-id> --listene
 
 Kind: Read.
 
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
-
 | Flag | Type | Required |
 |-|-|-|
 | `--load-balancer-id` | `string` | yes |
@@ -280,8 +270,6 @@ vngcloud loadbalancer get-pool --load-balancer-id <load-balancer-id> --pool-id <
 ## get-pool-health-monitor
 
 Kind: Read.
-
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
 
 | Flag | Type | Required |
 |-|-|-|
@@ -331,8 +319,6 @@ vngcloud loadbalancer list-certificates
 
 Kind: Read.
 
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
-
 | Flag | Type | Required |
 |-|-|-|
 | `--load-balancer-id` | `string` | yes |
@@ -371,7 +357,7 @@ vngcloud loadbalancer list-packages
 
 Kind: Read.
 
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
+Unverified live: no populated response has been captured, so this output shape comes from GreenNode's official SDK.
 
 | Flag | Type | Required |
 |-|-|-|
@@ -386,8 +372,6 @@ vngcloud loadbalancer list-policies --load-balancer-id <load-balancer-id> --list
 
 Kind: Read.
 
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
-
 | Flag | Type | Required |
 |-|-|-|
 | `--load-balancer-id` | `string` | yes |
@@ -401,8 +385,6 @@ vngcloud loadbalancer list-pool-members --load-balancer-id <load-balancer-id> --
 
 Kind: Read.
 
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
-
 | Flag | Type | Required |
 |-|-|-|
 | `--load-balancer-id` | `string` | yes |
@@ -415,7 +397,7 @@ vngcloud loadbalancer list-pools --load-balancer-id <load-balancer-id>
 
 Kind: Read.
 
-Unverified live: the test account has no load balancer, so this output shape comes from GreenNode's official SDK, not a live capture.
+Unverified live: no populated response has been captured, so this output shape comes from GreenNode's official SDK.
 
 | Flag | Type | Required |
 |-|-|-|
