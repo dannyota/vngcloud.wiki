@@ -15,7 +15,7 @@ rename; the module keeps the `vngcloud` name.
 - [Errors](Errors): `APIError`, `LoginError`, and debug logging.
 - [Services](Services): service overview, SDK method examples, and links
   to detailed guides.
-- [Backup](Backup): Backup Center backends and policies in `hcm-3`.
+- [Backup](Backup): Backup Center backends and policies in `hcm-3` and `han-1`.
 - [Billing and Pricing](Billing-and-Pricing): budgets, cost, balances, and
   price quotes.
 - [Price Quotes](Price-Quotes): price quotes, vServer prices, and
