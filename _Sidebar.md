@@ -28,6 +28,7 @@
 - [Network ACLs](Network-ACLs)
 - [Network DHCP Options](Network-DHCPOptions)
 - [Network Virtual IPs](Network-VirtualIPs)
+- [Network Bandwidth Packages](Network-Bandwidth)
 - [Database](Database)
 - [Tagging](Tagging)
 - [Storage](Storage)
